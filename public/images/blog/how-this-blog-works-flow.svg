@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 100" role="img" aria-label="A file called slug.md goes through the site build and becomes the page /blog/slug">
+  <rect width="560" height="100" rx="12" fill="#18181a"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#f2ece4">
+    <rect x="16" y="27" width="150" height="46" rx="10" fill="none" stroke="#f6d23a" stroke-width="2"/><text x="91" y="55" text-anchor="middle">slug.md</text>
+    <path d="M174 50H214" stroke="#a7a29b" stroke-width="2"/><path d="M208 44l8 6-8 6" fill="none" stroke="#a7a29b" stroke-width="2"/>
+    <rect x="222" y="27" width="116" height="46" rx="10" fill="none" stroke="#5cc8c0" stroke-width="2"/><text x="280" y="55" text-anchor="middle">build</text>
+    <path d="M346 50H386" stroke="#a7a29b" stroke-width="2"/><path d="M380 44l8 6-8 6" fill="none" stroke="#a7a29b" stroke-width="2"/>
+    <rect x="394" y="27" width="150" height="46" rx="10" fill="none" stroke="#f4507a" stroke-width="2"/><text x="469" y="55" text-anchor="middle">/blog/slug</text>
+  </g>
+</svg>

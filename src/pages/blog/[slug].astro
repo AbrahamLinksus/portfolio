@@ -1,0 +1,554 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, formatDate, tagSlug } from '../../lib/blog';
+import { site } from '../../site';
+
+export async function getStaticPaths() {
+  const items = await getPosts();
+  // Items are newest first, so the one before is newer and the one after is older.
+  return items.map((item, i) => ({
+    params: { slug: item.post.id },
+    props: { item, newer: items[i - 1], older: items[i + 1] },
+  }));
+}
+
+const { item, newer, older } = Astro.props;
+const { post, color, minutes } = item;
+const d = post.data;
+const { Content, headings } = await render(post);
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = toc.length >= 3;
+const ymd = (x: Date) => x.toISOString().slice(0, 10);
+const showUpdated = d.updated && ymd(d.updated) !== ymd(d.date);
+
+const image = `/og/blog/${post.id}.png`;
+const url = new URL(`/blog/${post.id}`, Astro.site);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.summary,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  image: new URL(image, Astro.site).href,
+  mainEntityOfPage: url.href,
+  keywords: d.tags.join(', '),
+  author: { '@type': 'Person', name: site.name, url: Astro.site?.href },
+};
+---
+
+<BaseLayout title={d.title} description={d.summary} image={image} article>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={d.date.toISOString()} />
+    {showUpdated && <meta property="article:modified_time" content={d.updated!.toISOString()} />}
+    {d.tags.map((t) => <meta property="article:tag" content={t} />)}
+    <link rel="alternate" type="application/rss+xml" title="Jake Roberts · Blog" href="/rss.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="container post" style={`--c: var(--${color})`}>
+    <a class="back" href="/blog">← All posts</a>
+
+    <header class="post-head">
+      <h1 class="display">{d.title}</h1>
+      <p class="meta">
+        <span>Published <b><time datetime={ymd(d.date)}>{formatDate(d.date)}</time></b></span>
+        {showUpdated && <span>Updated <b><time datetime={ymd(d.updated!)}>{formatDate(d.updated!)}</time></b></span>}
+        <span><b>{minutes} min</b> read</span>
+        {d.status && <span class="status">{d.status}</span>}
+      </p>
+      {
+        d.tags.length > 0 && (
+          <p class="tags">
+            {d.tags.map((t) => (
+              <a class="tag" href={`/blog?tag=${tagSlug(t)}`}>{t}</a>
+            ))}
+          </p>
+        )
+      }
+    </header>
+
+    {d.cover && <img class="cover" src={d.cover} alt="" width="1200" height="514" />}
+
+    <div class:list={['layout', { 'has-toc': showToc }]}>
+      {
+        showToc && (
+          <details class="toc" data-toc open>
+            <summary class="label">On this page</summary>
+            <ol>
+              {toc.map((h) => (
+                <li class={h.depth === 3 ? 'sub' : ''}>
+                  <a href={`#${h.slug}`} data-target={h.slug}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+      <article class="prose">
+        <Content />
+      </article>
+    </div>
+
+    <nav class="pager" aria-label="More posts">
+      {
+        older ? (
+          <a href={`/blog/${older.post.id}`} style={`--c: var(--${older.color})`}>
+            <span class="label">← Older</span>
+            <span class="t2">{older.post.data.title}</span>
+          </a>
+        ) : (
+          <div class="end"><span class="label">← Older</span><span>This is the first post.</span></div>
+        )
+      }
+      {
+        newer ? (
+          <a class="next" href={`/blog/${newer.post.id}`} style={`--c: var(--${newer.color})`}>
+            <span class="label">Newer →</span>
+            <span class="t2">{newer.post.data.title}</span>
+          </a>
+        ) : (
+          <div class="end next"><span class="label">Newer →</span><span>You are at the newest post.</span></div>
+        )
+      }
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .post {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .back {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1.5px solid currentColor;
+  }
+  .post-head {
+    display: grid;
+    gap: 18px;
+    padding-block: 36px 28px;
+    max-width: 920px;
+  }
+  .post-head .display {
+    font-size: clamp(44px, 9vw, 104px);
+  }
+  .meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .meta b {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .status {
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 99px;
+    border: 1px solid currentColor;
+  }
+  .tags {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--c);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .tag:hover {
+    background: var(--fg);
+  }
+  .cover {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    margin-bottom: 40px;
+  }
+
+  .layout {
+    display: grid;
+    gap: 28px;
+    align-items: start;
+  }
+  .toc {
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .toc summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .toc summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc summary::after {
+    content: '+';
+    color: var(--pink);
+    font-size: 18px;
+    line-height: 1;
+  }
+  .toc[open] summary::after {
+    content: '\2212';
+  }
+  .toc ol {
+    list-style: none;
+    margin: 12px 0 2px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .toc a:hover,
+  .toc a[aria-current='true'] {
+    color: var(--fg);
+  }
+  .toc li.sub {
+    padding-left: 14px;
+  }
+  @media (min-width: 1000px) {
+    .layout.has-toc {
+      grid-template-columns: minmax(0, 700px) 240px;
+      justify-content: space-between;
+    }
+    .layout.has-toc .toc {
+      order: 2;
+      position: sticky;
+      top: 20px;
+    }
+    .toc summary {
+      pointer-events: none;
+      cursor: default;
+    }
+    .toc summary::after {
+      content: none;
+    }
+  }
+  .layout:not(.has-toc) {
+    max-width: 700px;
+  }
+
+  .prose {
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  .prose :global(> * + *) {
+    margin-top: 1.1em;
+  }
+  .prose :global(p) {
+    margin: 0;
+  }
+  .prose :global(h2) {
+    font-family: var(--font-sticker);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 28px;
+    line-height: 1.05;
+    margin: 2.2em 0 0;
+    scroll-margin-top: 20px;
+    text-wrap: balance;
+  }
+  .prose :global(h3) {
+    font-family: var(--font-sticker);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 19px;
+    line-height: 1.1;
+    margin: 1.8em 0 0;
+    color: var(--teal);
+    scroll-margin-top: 20px;
+  }
+  .prose :global(h2 + *),
+  .prose :global(h3 + *) {
+    margin-top: 0.7em;
+  }
+  .prose :global(a) {
+    color: var(--pink);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.3em;
+    display: grid;
+    gap: 6px;
+  }
+  .prose :global(li::marker) {
+    color: var(--pink);
+  }
+  .prose :global(:not(pre) > code) {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+  }
+  .prose :global(blockquote) {
+    margin-inline: 0;
+    padding: 4px 0 4px 20px;
+    border-left: 3px solid var(--pink);
+    color: var(--muted);
+    font-style: italic;
+  }
+  .prose :global(blockquote > p) {
+    margin: 0;
+  }
+  .prose :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin-block: 2em;
+  }
+  .prose :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+  }
+  /* Tables scroll sideways on their own instead of widening the page. */
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    border-collapse: collapse;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .prose :global(th) {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .prose :global(tr:last-child td) {
+    border-bottom: 0;
+  }
+
+  /* Code blocks: highlighted by Astro at build time; the header and Copy button are added by the script below. */
+  .prose :global(.code) {
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: #121214;
+    overflow: hidden;
+  }
+  .prose :global(.code-top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 8px 8px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose :global(.code-top .label) {
+    font-size: 11px;
+  }
+  .prose :global(.copy) {
+    all: unset;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+  }
+  .prose :global(.copy:hover) {
+    border-color: var(--fg);
+  }
+  .prose :global(.copy:focus-visible) {
+    outline: 2px solid var(--pink);
+    outline-offset: 2px;
+  }
+  .prose :global(pre) {
+    margin: 0;
+    padding: 14px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    background-color: #121214 !important;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+  }
+  .prose :global(.code pre) {
+    border: 0;
+    border-radius: 0;
+  }
+  .prose :global(pre code) {
+    font-family: inherit;
+    font-size: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .pager {
+    display: grid;
+    gap: 14px;
+    margin-top: 64px;
+  }
+  @media (min-width: 640px) {
+    .pager {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .pager a,
+  .pager .end {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 18px 20px;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    text-decoration: none;
+    min-width: 0;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+  .pager a:hover,
+  .pager a:focus-visible {
+    background: var(--c);
+    border-color: var(--c);
+    color: var(--ink);
+  }
+  .pager a:hover .label,
+  .pager a:focus-visible .label {
+    color: var(--ink);
+  }
+  .pager .t2 {
+    font-family: var(--font-sticker);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 18px;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .pager .end {
+    color: var(--muted);
+    border-style: dashed;
+    font-size: 14px;
+  }
+  @media (min-width: 640px) {
+    .pager .next {
+      text-align: right;
+    }
+  }
+  @media (max-width: 640px) {
+    .prose {
+      font-size: 17px;
+    }
+    .prose :global(h2) {
+      font-size: 24px;
+    }
+    .cover {
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>
+
+<script>
+  // Code blocks: add a language label and a Copy button.
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'code';
+    const top = document.createElement('div');
+    top.className = 'code-top';
+    const lang = document.createElement('span');
+    lang.className = 'label';
+    lang.textContent = pre.dataset.language && pre.dataset.language !== 'plaintext' ? pre.dataset.language : 'code';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', async () => {
+      const text = pre.innerText.replace(/\n$/, '');
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied';
+      } catch {
+        const r = document.createRange();
+        r.selectNodeContents(pre);
+        const s = getSelection();
+        s?.removeAllRanges();
+        s?.addRange(r);
+        btn.textContent = 'Selected';
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 1600);
+    });
+    top.append(lang, btn);
+    pre.replaceWith(wrap);
+    wrap.append(top, pre);
+  });
+
+  // Contents list: closed by default on phones, and the current section is highlighted as you read.
+  const toc = document.querySelector<HTMLDetailsElement>('[data-toc]');
+  if (toc) {
+    toc.open = window.matchMedia('(min-width: 1000px)').matches;
+    const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-target]'));
+    const heads = links.map((a) => document.getElementById(a.dataset.target!)).filter((h): h is HTMLElement => !!h);
+    if ('IntersectionObserver' in window && heads.length) {
+      let current = '';
+      const mark = (id: string) => {
+        if (id === current) return;
+        current = id;
+        links.forEach((a) => (a.dataset.target === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      };
+      const seen = new Set<string>();
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)));
+          const first = heads.find((h) => seen.has(h.id));
+          if (first) mark(first.id);
+        },
+        { rootMargin: '0px 0px -65% 0px' },
+      );
+      heads.forEach((h) => io.observe(h));
+    }
+  }
+</script>
