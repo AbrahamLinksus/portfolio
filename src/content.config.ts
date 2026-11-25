@@ -83,24 +83,4 @@ const projects = defineCollection({
   }),
 });
 
-// Blog posts: one Markdown file per post in src/content/blog/. The file name is the address.
-// A post with draft: true, or a date in the future, is left out of the site until it's ready.
-const blog = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
-  schema: z.object({
-    title: z.string(),
-    // YYYY-MM-DD
-    date: z.coerce.date(),
-    // Set when you edit a post later; shows an "Updated" date.
-    updated: z.coerce.date().optional(),
-    summary: z.string().max(240),
-    tags: z.array(z.string()).default([]),
-    // An optional image shown above the post, e.g. /images/blog/my-cover.webp
-    cover: z.string().optional(),
-    // How far an idea got. Leave it out for a normal post.
-    status: z.enum(['Spark', 'Exploring', 'Building', 'Shipped']).optional(),
-    draft: z.boolean().default(false),
-  }),
-});
-
-export const collections = { projects, blog };
+export const collections = { projects };

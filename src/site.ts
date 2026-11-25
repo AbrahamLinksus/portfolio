@@ -35,6 +35,5 @@ export const nav: NavItem[] = [
   { href: '/projects', label: 'Projects', letter: 'P', description: 'Case studies: problem, process, results', color: 'var(--pink)' },
   { href: '/now', label: 'Now', letter: 'N', description: 'Hot off the main branch', color: 'var(--orange)' },
   { href: '/skills', label: 'Skills', letter: 'S', description: 'Sorted by strength', color: 'var(--yellow)' },
-  { href: '/blog', label: 'Blog', letter: 'B', description: 'Ideas, half-formed and finished', color: 'var(--teal)' },
   { href: '/contact', label: 'Contact', letter: 'C', description: "Let's sync up", color: 'var(--lime)' },
 ];

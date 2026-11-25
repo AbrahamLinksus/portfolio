@@ -10,20 +10,16 @@ interface Props {
   description?: string;
   /** Keep the page out of search results (e.g. the 404 page). */
   noindex?: boolean;
-  /** Link-preview image path, for pages whose card is generated (blog posts). */
-  image?: string;
-  /** Marks a page as an article for link previews. */
-  article?: boolean;
 }
 
-const { title, description = site.description, noindex = false, image, article = false } = Astro.props;
+const { title, description = site.description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.title}`;
 
 // Link-preview image: public/og/<page>.png, made by scripts/og.mjs. '/projects/x' -> 'projects-x'.
 const path = Astro.url.pathname.replace(/\/$/, '');
 const ogKey = path === '' ? 'home' : path.slice(1).replace(/\//g, '-');
 const ogKeys = import.meta.glob('/public/og/*.png');
-const ogFile = image ?? `/og/${ogKeys[`/public/og/${ogKey}.png`] ? ogKey : 'home'}.png`;
+const ogFile = `/og/${ogKeys[`/public/og/${ogKey}.png`] ? ogKey : 'home'}.png`;
 const canonical = new URL(path || '/', Astro.site);
 const ogImage = new URL(ogFile, Astro.site);
 
@@ -53,7 +49,7 @@ const person = {
     <link rel="sitemap" href="/sitemap.xml" />
 
     <!-- Link previews (LinkedIn, WhatsApp, Slack, X) -->
-    <meta property="og:type" content={article || path.startsWith('/projects/') ? 'article' : 'website'} />
+    <meta property="og:type" content={path.startsWith('/projects/') ? 'article' : 'website'} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -67,7 +63,6 @@ const person = {
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <slot name="head" />
     {path === '' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
