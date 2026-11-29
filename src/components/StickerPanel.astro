@@ -1,6 +1,5 @@
 ---
-// The home hero: the front of a record sleeve with the cut-out photo and a vinyl that slides out of it, and the back of the
-// same sleeve with the stickers that link to each section stuck on it. Pressing the record opens the sleeve and the slot text (the intro) lights up word by word on the inside
+// The front of the record sleeve: the cut-out photo and a vinyl that slides out of it. Pressing the record opens the sleeve and the slot text (the intro) lights up word by word on the inside
 // like liner notes. The text is real page text; it is only covered by the sleeve until it is opened.
 interface Props {
   photo: string; // path to a transparent, black-and-white cut-out (e.g. /images/me.webp)
@@ -8,14 +7,6 @@ interface Props {
 }
 const { photo, photoAlt = '' } = Astro.props;
 
-const stickers = [
-  { href: '/projects', cls: 'st-a', color: 'var(--pink)', title: 'Case<br>studies', small: 'problem → process<br>→ results' },
-  { href: '/skills#cortex-title', cls: 'st-b', color: 'var(--teal)', title: 'Study notes&nbsp;●' },
-  { href: '/skills', cls: 'st-c', color: 'var(--yellow)', title: 'Skills &amp;<br>tools →' },
-  { href: '/about', cls: 'st-d', color: 'var(--orange)', title: 'About<br>me ©' },
-  { href: 'https://github.com/AbrahamLinksus', cls: 'st-e', color: 'var(--teal)', title: 'GitHub ↗' },
-  { href: '/contact', cls: 'st-f', color: 'var(--lime)', title: 'Say<br>hello', small: 'contact form' },
-];
 ---
 
 <div class="panel" data-pending>
@@ -34,42 +25,20 @@ const stickers = [
         </div>
       </div>
     </div>
-    <div class="back">
-      <nav class="stickers" aria-label="Sections">
-        {
-          stickers.map((s) => (
-            <a class:list={['sticker', s.cls]} href={s.href} rel={s.href.startsWith('http') ? 'noopener' : undefined} style={`--c: ${s.color}`}>
-              <span class="t" set:html={s.title} />
-              {s.small && <small set:html={s.small} />}
-            </a>
-          ))
-        }
-      </nav>
-      <div class="fine" aria-hidden="true">
-        <span class="logo"></span>
-        <span class="lines"><i></i><i></i><i></i></span>
-        <span class="barcode"></span>
-      </div>
-    </div>
     <span class="visually-hidden">{photoAlt}</span>
   </div>
 </div>
 <noscript><style>.panel[data-pending] .rec { visibility: visible; } .panel .deck[data-deck] { --a: 1; --drop: 100%; }</style></noscript>
 
 <style>
+  /* The cover this sits in sets --S, the size of the (square) sleeve. The record slides out to the right of it. */
   .panel {
-    container-type: inline-size;
     position: relative;
-    margin-top: 8px;
+    width: calc(var(--S) * 1.82);
+    max-width: 100%;
   }
-  /* desktop: the deck (sleeve + record) on the left, the sticker sheet on the right */
   .stage {
-    --S: min(34cqw, 400px); /* the sleeve is square */
-    display: grid;
-    grid-template-columns: calc(var(--S) * 1.8) minmax(0, 1fr);
-    gap: clamp(24px, 4cqw, 48px);
-    align-items: center;
-    padding-block: 20px 28px;
+    position: relative;
   }
 
   /* ---- the deck: sleeve interior, record, and the sleeve face ---- */
@@ -307,170 +276,15 @@ const stickers = [
     filter: grayscale(1) contrast(1.05);
   }
 
-  /* ---- the back cover: the same sleeve stock as the front, with the stickers stuck on it ---- */
-  .back {
-    position: relative;
-    justify-self: end;
-    width: var(--S);
-    aspect-ratio: 1;
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 14px;
-    padding: calc(var(--S) * 0.065) calc(var(--S) * 0.085) calc(var(--S) * 0.05) calc(var(--S) * 0.065);
-    border-radius: 5px;
-    color: var(--ink);
-    background-color: var(--panel);
-    background-image:
-      linear-gradient(270deg, rgba(60, 40, 15, 0.2), rgba(60, 40, 15, 0.06) 7px, transparent 16px),
-      linear-gradient(var(--panel-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--panel-grid) 1px, transparent 1px);
-    background-size: auto, 44px 44px, 44px 44px;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-      inset 0 0 46px rgba(120, 92, 55, 0.2),
-      0 26px 56px rgba(0, 0, 0, 0.55);
-  }
-  /* printed-paper grain, as on the front */
-  .back::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    border-radius: 5px;
-    mix-blend-mode: multiply;
-    opacity: 0.55;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  }
-  /* ring wear: the faint outline a record leaves in a sleeve it has lived in */
-  .back::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 44%;
-    width: 88%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    border-radius: 50%;
-    pointer-events: none;
-    box-shadow: 0 0 0 1.5px rgba(17, 17, 18, 0.1), inset 0 0 0 8px rgba(17, 17, 18, 0.025);
-  }
-  .stickers {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(8px, 1.4cqw, 14px);
-    justify-items: center;
-    align-items: center;
-    align-content: space-between;
-  }
-  /* decorative small print: the brand mark, a few print lines and the barcode (no readable text) */
-  .fine {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 14px;
-  }
-  .logo {
-    width: 34px;
-    height: 20px;
-    background: var(--ink);
-    border-radius: 4px 99px 99px 4px;
-    opacity: 0.85;
-  }
-  .lines {
-    display: grid;
-    gap: 5px;
-  }
-  .lines i {
-    display: block;
-    height: 3px;
-    border-radius: 2px;
-    background: rgba(17, 17, 18, 0.2);
-  }
-  .lines i:nth-child(1) { width: 92%; }
-  .lines i:nth-child(2) { width: 74%; }
-  .lines i:nth-child(3) { width: 56%; }
-  .barcode {
-    width: 56px;
-    height: 26px;
-    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 13px);
-    opacity: 0.85;
-  }
-  .sticker {
-    position: relative;
-    display: grid;
-    gap: 4px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: var(--c);
-    color: var(--ink);
-    text-decoration: none;
-    font-family: var(--font-sticker);
-    font-weight: 800;
-    text-transform: uppercase;
-    line-height: 0.95;
-    letter-spacing: -0.01em;
-    box-shadow: 0 0 0 3px #fff, 0 4px 9px rgba(40, 25, 5, 0.3);
-    transform: rotate(var(--r, 0deg));
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    font-size: clamp(13px, calc(var(--S) * 0.047), 20px);
-  }
-  .sticker:hover,
-  .sticker:focus-visible {
-    transform: rotate(0deg) translateY(-3px) scale(1.07);
-    box-shadow: 0 0 0 3px #fff, 0 10px 18px rgba(40, 25, 5, 0.35);
-  }
-  .sticker:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 5px;
-  }
-  /* a corner peels up on hover */
-  .sticker:not(.st-a):not(.st-f)::after {
-    content: '';
-    position: absolute;
-    right: -3px;
-    bottom: -3px;
-    width: 0;
-    height: 0;
-    border-radius: 0 0 12px 0;
-    background: linear-gradient(135deg, #fff 50%, rgba(40, 25, 5, 0.22) 50%);
-    transition: width 0.2s ease, height 0.2s ease;
-  }
-  .sticker:not(.st-a):not(.st-f):hover::after,
-  .sticker:not(.st-a):not(.st-f):focus-visible::after {
-    width: 18px;
-    height: 18px;
-  }
-  .sticker small {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: 9.5px;
-    letter-spacing: 0.06em;
-    line-height: 1.25;
-  }
-  .st-a { --r: -5deg; width: max(100px, calc(var(--S) * 0.3)); aspect-ratio: 1; border-radius: 50%; place-content: center; text-align: center; padding: 6px; font-size: clamp(13px, calc(var(--S) * 0.042), 17px); }
-  .st-b { --r: 3deg; }
-  .st-c { --r: -3deg; }
-  .st-d { --r: 4deg; }
-  .st-e { --r: -4deg; }
-  .st-f { --r: 6deg; width: max(92px, calc(var(--S) * 0.265)); aspect-ratio: 1; border-radius: 50%; place-content: center; text-align: center; padding: 6px; font-size: clamp(12px, calc(var(--S) * 0.038), 15px); }
-
-  /* ---- phones: the sleeve on top with the record sliding out below it, the sticker sheet underneath ---- */
+  /* ---- phones: the record slides out below the sleeve instead of beside it ---- */
   @container (max-width: 860px) {
-    .stage {
-      --S: min(78cqw, 320px);
-      grid-template-columns: minmax(0, 1fr);
-      gap: 26px;
-      padding-block: 14px 8px;
+    .panel {
+      width: var(--S);
+      margin-inline: auto;
     }
     .deck {
       --rest: 0.56;
       --full: 0.72;
-      justify-self: center;
       margin-bottom: calc(var(--S) * 0.47);
     }
     .rec {
@@ -482,19 +296,11 @@ const stickers = [
       width: 82%;
       font-size: max(16px, calc(var(--S) * 0.054));
     }
-    .back {
-      justify-self: center;
-      aspect-ratio: auto;
-      min-height: var(--S);
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .vinyl,
     .eq i {
       animation: none;
-    }
-    .sticker {
-      transition: none;
     }
   }
 </style>

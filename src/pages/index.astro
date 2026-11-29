@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StickerPanel from '../components/StickerPanel.astro';
+import BackCover from '../components/BackCover.astro';
 import { site, roles } from '../site';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getProjects } from '../lib/projects';
@@ -9,62 +10,223 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
 ---
 
 <BaseLayout>
-  <section class="hero container">
-    <p class="status"><span class="status-tag">Open to work</span>Software · AI · Data</p>
-    <h1 class="display headline">{site.title}</h1>
-    <div class="intro">
-      <a class="cta" href="/contact">Get in touch →</a>
-    </div>
-    <StickerPanel photo="/images/me.webp" photoAlt="Jake Roberts">
-      I'm {site.name}. I build software and write up how I made it: the problem, the decisions, and what I'd do
-      differently.
-    </StickerPanel>
-  </section>
+  <!-- The home page is a record sleeve. Scrolling swings the front cover open (like a book) on a left hinge to show the
+       inside spread; the back cover (the stickers) follows. Without JavaScript, with reduced motion or on a very short
+       window it is simply the cover, then the inside, stacked. -->
+  <section class="gf" data-gf aria-label="Home">
+    <script is:inline>
+      (function () {
+        try {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches && innerHeight >= 700) document.currentScript.parentElement.classList.add('on');
+        } catch (e) {}
+      })();
+    </script>
+    <div class="gf-stage">
+      <div class="gf-frame">
+        <div class="gf-box">
+          <div class="gf-cover" data-gf-cover>
+            <span class="ringwear" aria-hidden="true"></span>
+            <div class="cover-grid">
+              <div class="cover-text">
+                <p class="status"><span class="status-tag">Open to work</span>Software · AI · Data</p>
+                <h1 class="display headline">{site.title}</h1>
+                <div class="intro">
+                  <a class="cta" href="/contact">Get in touch →</a>
+                </div>
+              </div>
+              <StickerPanel photo="/images/me.webp" photoAlt="Jake Roberts">
+                I'm {site.name}. I build software and write up how I made it: the problem, the decisions, and what I'd do
+                differently.
+              </StickerPanel>
+            </div>
+          </div>
 
-  <section class="open container" aria-labelledby="open-title">
-    <div class="open-head">
-      <span class="label">Currently open to</span>
-      <h2 id="open-title" class="display open-title">Roles I'm<br />ready to run</h2>
+          <div class="gf-inside" data-gf-inside>
+            <section class="gf-page open" aria-labelledby="open-title">
+              <div class="open-head">
+                <span class="label">Currently open to</span>
+                <h2 id="open-title" class="display open-title">Roles I'm<br />ready to run</h2>
+              </div>
+              <ol class="roles">
+                {
+                  roles.map((r, i) => (
+                    <li class:list={['role', { first: i === 0 }]} style={`--c: ${r.color}`}>
+                      <span class="rank">{r.rank}</span>
+                      <span class="tag">{r.tag}</span>
+                      <span class="name">{r.role}</span>
+                      <span class="pun">{r.pun}</span>
+                    </li>
+                  ))
+                }
+              </ol>
+            </section>
+
+            <section class="gf-page work" aria-labelledby="work-title">
+              <div class="work-head">
+                <div class="open-head">
+                  <span class="label">Selected work</span>
+                  <h2 id="work-title" class="display open-title">Things I've<br />built</h2>
+                </div>
+                <a class="cta" href="/projects">All projects →</a>
+              </div>
+              <div class="work-grid">
+                {featured.map((project, i) => <ProjectCard project={project} index={i} />)}
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
-    <ol class="roles">
-      {
-        roles.map((r, i) => (
-          <li class:list={['role', { first: i === 0 }]} style={`--c: ${r.color}`}>
-            <span class="rank">{r.rank}</span>
-            <span class="tag">{r.tag}</span>
-            <span class="name">{r.role}</span>
-            <span class="pun">{r.pun}</span>
-          </li>
-        ))
-      }
-    </ol>
   </section>
 
   <div class="work-link container">
     <a href="/projects">See all projects →</a>
   </div>
 
-  <section class="work container" aria-labelledby="work-title">
-    <div class="work-head">
-      <div class="open-head">
-        <span class="label">Selected work</span>
-        <h2 id="work-title" class="display open-title">Things I've<br />built</h2>
-      </div>
-      <a class="cta" href="/projects">All projects →</a>
-    </div>
-    <div class="work-grid">
-      {featured.map((project, i) => <ProjectCard project={project} index={i} />)}
-    </div>
+  <section class="container backsec" aria-label="Back cover">
+    <BackCover />
   </section>
 </BaseLayout>
 
 <style>
-  .hero {
-    padding-top: 8px;
+  /* ---------- the gatefold ---------- */
+  .gf {
+    --vh: 100svh;
+    position: relative;
   }
+  .gf-frame {
+    width: 100%;
+    max-width: calc(var(--max) + var(--gutter-l) + var(--gutter-r));
+    margin-inline: auto;
+    padding-inline: var(--gutter-l) var(--gutter-r);
+  }
+  .gf-box {
+    position: relative;
+    display: grid;
+    gap: 28px;
+  }
+
+  /* the front cover: black sleeve stock with a spine edge, a faint ring-wear mark and a speck of grain */
+  .gf-cover {
+    container-type: inline-size;
+    position: relative;
+    z-index: 3;
+    min-height: 560px;
+    border-radius: 8px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 22px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 32%),
+      #151517;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11), inset 0 0 70px rgba(0, 0, 0, 0.5), 0 30px 70px rgba(0, 0, 0, 0.6);
+    transform-origin: 0 50%;
+    backface-visibility: hidden;
+    transform: rotateY(calc(var(--gf-a, 0) * -1deg));
+  }
+  .gf-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0.6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+  .ringwear {
+    position: absolute;
+    right: -9%;
+    top: 50%;
+    width: 78%;
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: repeating-radial-gradient(circle, transparent 0 9px, rgba(255, 255, 255, 0.022) 9px 10px);
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.055), inset 0 0 0 12px rgba(255, 255, 255, 0.012);
+  }
+  .cover-grid {
+    --S: min(28cqw, 44svh, 360px);
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(20px, 3cqw, 40px);
+    padding: clamp(24px, 4cqw, 44px);
+    padding-left: clamp(30px, 5cqw, 56px);
+  }
+  .cover-text {
+    min-width: 0;
+  }
+
+  /* the inside spread: dark inner-sleeve paper with a crease down the middle */
+  .gf-inside {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 560px;
+    border-radius: 8px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, transparent 49.2%, rgba(0, 0, 0, 0.55) 50%, rgba(255, 255, 255, 0.05) 50.3%, transparent 52.5%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%),
+      #101012;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 30px 70px rgba(0, 0, 0, 0.55);
+  }
+  .gf-inside::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: #000;
+    opacity: var(--gf-shade, 0);
+  }
+  .gf-page {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    padding: clamp(22px, 3cqw, 34px);
+  }
+
+  /* ---------- enhanced mode: pinned stage, cover swings open as you scroll ---------- */
+  .gf.on {
+    height: calc(var(--vh) * 2.25);
+  }
+  .gf.on .gf-stage {
+    position: sticky;
+    top: 0;
+    height: var(--vh);
+    overflow: clip;
+  }
+  .gf.on .gf-frame {
+    height: 100%;
+    padding-block: 18px;
+  }
+  .gf.on .gf-box {
+    display: block;
+    height: 100%;
+    perspective: 2400px;
+    perspective-origin: 12% 50%;
+  }
+  .gf.on .gf-cover,
+  .gf.on .gf-inside {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+  }
+  .gf.on .gf-cover.gone {
+    visibility: hidden;
+  }
+
+  /* ---------- text on the cover ---------- */
   .status {
     display: inline-flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     margin: 0 0 16px;
     font-family: var(--font-mono);
@@ -73,7 +235,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
     text-transform: uppercase;
     color: var(--muted);
   }
-  /* Small lime sticker, matching the stickers on the panel below. */
+  /* Small lime sticker, matching the stickers on the back cover. */
   .status-tag {
     display: inline-block;
     padding: 5px 10px 4px;
@@ -87,39 +249,46 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
     transform: rotate(-3deg);
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
   }
-
-  .open {
-    padding-top: 88px;
-    display: grid;
-    gap: 28px;
+  .headline {
+    font-size: clamp(48px, min(9.2cqw, 15svh), 124px);
   }
+  .intro {
+    padding: 24px 0 0;
+  }
+  .cta {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 1.5px solid currentColor;
+    padding-bottom: 2px;
+  }
+
+  /* ---------- inside pages ---------- */
   .open-head {
     display: grid;
     gap: 10px;
   }
   .open-title {
-    font-size: clamp(44px, 7vw, 80px);
+    font-size: clamp(36px, 4.6cqw, 64px);
   }
   .roles {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: 1.25fr 1.12fr 1fr;
-    align-items: end;
-    gap: 16px;
+    gap: 12px;
   }
-  /* Each card steps down a little in size, by priority. */
-  .role:nth-child(1) { --pad: 26px; --rank: 72px; --name: clamp(24px, 3vw, 34px); --min: 248px; }
-  .role:nth-child(2) { --pad: 22px; --rank: 62px; --name: clamp(21px, 2.6vw, 29px); --min: 222px; }
-  .role:nth-child(3) { --pad: 19px; --rank: 54px; --name: clamp(19px, 2.3vw, 25px); --min: 198px; }
   .role {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-content: start;
-    gap: 10px 12px;
-    padding: var(--pad);
-    min-height: var(--min);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'rank name tag' 'rank pun pun';
+    align-items: center;
+    gap: 2px 16px;
+    padding: 14px 18px;
     border: 1.5px solid var(--line);
     border-radius: 16px;
     min-width: 0;
@@ -130,8 +299,9 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
     color: var(--ink);
   }
   .rank {
+    grid-area: rank;
     font-family: var(--font-display);
-    font-size: var(--rank);
+    font-size: 52px;
     line-height: 0.9;
     color: var(--c);
   }
@@ -139,7 +309,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
     color: var(--ink);
   }
   .tag {
-    align-self: start;
+    grid-area: tag;
     justify-self: end;
     font-family: var(--font-mono);
     font-size: 11px;
@@ -156,47 +326,20 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
     color: var(--c);
   }
   .name {
-    grid-column: 1 / -1;
+    grid-area: name;
     font-family: var(--font-sticker);
     font-weight: 800;
     text-transform: uppercase;
-    font-size: var(--name);
+    font-size: clamp(18px, 2.3cqw, 26px);
     line-height: 1;
-    margin-top: 8px;
   }
   .pun {
-    grid-column: 1 / -1;
-    font-size: 15px;
+    grid-area: pun;
+    font-size: 14px;
     color: var(--muted);
   }
   .first .pun {
     color: var(--ink);
-  }
-  .headline {
-    font-size: clamp(56px, 13.6vw, 160px);
-  }
-  .intro {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: 32px;
-    align-items: end;
-    padding: 24px 0 32px;
-  }
-  .cta {
-    grid-column: 2;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    text-decoration: none;
-    white-space: nowrap;
-    border-bottom: 1.5px solid currentColor;
-    padding-bottom: 2px;
-  }
-  .work {
-    padding-top: 96px;
-    display: grid;
-    gap: 28px;
   }
   .work-head {
     display: flex;
@@ -207,20 +350,74 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
   }
   .work-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
-  /* On phones the project cards are replaced by one link to the Projects page. */
+  /* the project cards are the same cards, set a little smaller so a spread fits on one screen */
+  .work-grid :global(.card) {
+    padding: 14px;
+    gap: 6px;
+  }
+  .work-grid :global(.card .letter) {
+    font-size: 52px;
+    height: 52px;
+    margin: 0;
+  }
+  .work-grid :global(.card .title) {
+    font-size: 17px;
+  }
+  .work-grid :global(.card .summary) {
+    font-size: 13px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .work-grid :global(.card .stack) {
+    font-size: 11px;
+  }
+
+  /* ---------- below the gatefold ---------- */
   .work-link {
     display: none;
   }
-  @media (max-width: 640px) {
+  .backsec {
+    padding-top: 64px;
+  }
+
+  /* ---------- phones: the cover is a single column and the inside spread is just the roles page ---------- */
+  @container (max-width: 860px) {
+    .cover-grid {
+      --S: min(78cqw, 300px, 30svh);
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      gap: 16px;
+      padding: 24px 22px;
+    }
+    .headline {
+      font-size: clamp(44px, min(15cqw, 11svh), 80px);
+    }
+    .intro {
+      padding-top: 14px;
+    }
+  }
+  @media (max-width: 860px) {
+    .gf-inside {
+      grid-template-columns: minmax(0, 1fr);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%), #101012;
+    }
+    .gf-page {
+      padding: 24px 20px;
+    }
     .work {
       display: none;
     }
+    .open-title {
+      font-size: clamp(38px, 11vw, 56px);
+    }
     .work-link {
       display: block;
-      margin-top: 44px;
+      margin-top: 40px;
     }
     .work-link a {
       display: inline-block;
@@ -234,24 +431,44 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
       color: var(--pink);
     }
   }
-  @media (max-width: 860px) {
-    .roles {
-      grid-template-columns: 1fr;
-      justify-items: start;
-    }
-    .role { min-height: 0; }
-    .role:nth-child(1) { width: 100%; }
-    .role:nth-child(2) { width: 95%; }
-    .role:nth-child(3) { width: 90%; }
-  }
-  @media (max-width: 760px) {
-    .intro {
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    .cta {
-      grid-column: auto;
-      justify-self: start;
-    }
-  }
 </style>
+
+<script>
+  // Scroll opens the cover: progress through the first stretch of the pinned stage drives the hinge.
+  const gf = document.querySelector<HTMLElement>('[data-gf]');
+  const cover = gf?.querySelector<HTMLElement>('[data-gf-cover]');
+  const inside = gf?.querySelector<HTMLElement>('[data-gf-inside]');
+  if (gf && cover && inside) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let on = gf.classList.contains('on');
+    let raf = 0;
+    let blockedAt = 0; // the window height at which the inside spread stopped fitting
+    const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+    const apply = () => {
+      raf = 0;
+      let should = !reduce.matches && window.innerHeight >= 700 && window.innerHeight > blockedAt;
+      // if the inside spread does not fit the pinned screen, fall back to the plain stacked page
+      if (should && on && inside.scrollHeight - inside.clientHeight > 8) { should = false; blockedAt = window.innerHeight; }
+      if (should !== on) {
+        on = should;
+        gf.classList.toggle('on', on);
+        if (!on) {
+          cover.style.removeProperty('--gf-a');
+          inside.style.removeProperty('--gf-shade');
+          cover.classList.remove('gone');
+        }
+      }
+      if (!on) return;
+      const p = clamp(-gf.getBoundingClientRect().top / (window.innerHeight * 0.95), 0, 1);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      cover.style.setProperty('--gf-a', (e * 176).toFixed(2));
+      inside.style.setProperty('--gf-shade', (0.6 * (1 - e)).toFixed(3));
+      cover.classList.toggle('gone', e * 176 >= 170);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    reduce.addEventListener('change', kick);
+    apply();
+  }
+</script>
