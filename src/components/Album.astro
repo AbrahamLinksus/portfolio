@@ -1,0 +1,529 @@
+---
+// The album: the front of a record sleeve with the vinyl resting out of it. Pressing the record puts it away and turns the
+// sleeve over to show the back cover, where the stickers (the links to each section) are stuck on. The title is the page's
+// heading, printed on the sleeve. Both faces are real page content; the one that is turned away is hidden from keyboard and
+// screen readers.
+interface Props {
+  photo: string; // path to a transparent, black-and-white cut-out (e.g. /images/me.webp)
+  photoAlt?: string;
+  title: string;
+}
+const { photo, photoAlt = '', title } = Astro.props;
+const [first, ...rest] = title.split(' ');
+
+const stickers = [
+  { href: '/projects', cls: 'st-a', color: 'var(--pink)', title: 'Case<br>studies', small: 'problem → process<br>→ results' },
+  { href: '/skills#cortex-title', cls: 'st-b', color: 'var(--teal)', title: 'Study notes&nbsp;●' },
+  { href: '/skills', cls: 'st-c', color: 'var(--yellow)', title: 'Skills &amp;<br>tools →' },
+  { href: '/about', cls: 'st-d', color: 'var(--orange)', title: 'About<br>me ©' },
+  { href: 'https://github.com/AbrahamLinksus', cls: 'st-e', color: 'var(--teal)', title: 'GitHub ↗' },
+  { href: '/contact', cls: 'st-f', color: 'var(--lime)', title: 'Say<br>hello', small: 'contact form' },
+];
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
+---
+
+<div class="album" data-album style={`--photo: url(${photo})`}>
+  <script is:inline>
+    document.currentScript.parentElement.classList.add('on');
+  </script>
+  <div class="scene" data-scene>
+    <button class="rec" type="button" aria-label="Put the record away and turn the sleeve over to see the stickers" data-rec>
+      <span class="vinyl" aria-hidden="true"></span>
+    </button>
+
+    <div class="flipper" data-flipper>
+      <div class="face front" data-front>
+        <span class="halo" aria-hidden="true"></span>
+        <h1 class="title display">{first}<br />{rest.join(' ')}</h1>
+        <img class="photo" src={photo} alt={photoAlt} width="544" height="960" fetchpriority="high" />
+        <button class="turn" type="button" aria-label="Turn the sleeve over to see the stickers" data-turn set:html={arrow} />
+      </div>
+
+      <div class="face back" data-back inert aria-hidden="true">
+        <nav class="stickers" aria-label="Sections">
+          {
+            stickers.map((s) => (
+              <a class:list={['sticker', s.cls]} href={s.href} rel={s.href.startsWith('http') ? 'noopener' : undefined} style={`--c: ${s.color}`}>
+                <span class="t" set:html={s.title} />
+                {s.small && <small set:html={s.small} />}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="fine">
+          <button class="turn" type="button" aria-label="Turn the sleeve back to the front" data-turn set:html={arrow} />
+          <span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="barcode" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .album {
+    --S: min(27cqw, 44svh, 360px); /* the sleeve is square */
+    display: block;
+  }
+  .scene {
+    --s: var(--rest); /* 0 = the record is inside the sleeve, 1 = all the way out */
+    --f: 0; /* how far the sleeve has turned, in degrees */
+    --rest: 1.12; /* the record rests fully beside the sleeve, tucked in a little */
+    --full: 1.28;
+    position: relative;
+    width: calc(var(--S) * 2.05);
+    max-width: 100%;
+    height: var(--S);
+    perspective: 1800px;
+  }
+
+  /* ---- the record ---- */
+  .rec {
+    all: unset;
+    display: block;
+    box-sizing: border-box;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    position: absolute;
+    z-index: 1;
+    width: calc(var(--S) * 0.93);
+    aspect-ratio: 1;
+    top: calc(var(--S) * 0.035);
+    left: calc(var(--S) * (0.035 + var(--s) * 0.8));
+    will-change: left;
+  }
+  .rec:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 6px;
+    border-radius: 50%;
+  }
+  .vinyl {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      conic-gradient(from 20deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.14) 9%, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.12) 59%, rgba(255, 255, 255, 0) 72%),
+      repeating-radial-gradient(circle at 50% 50%, #08080a 0 2px, #17171a 2px 3px);
+    box-shadow: 0 18px 38px rgba(30, 20, 60, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    animation: spin 9s linear infinite;
+  }
+  .vinyl::before {
+    content: '';
+    position: absolute;
+    inset: 33%;
+    border-radius: 50%;
+    background: var(--pink) var(--photo) 50% -3% / 190% auto no-repeat;
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18), 0 0 0 3px rgba(0, 0, 0, 0.25);
+  }
+  .vinyl::after {
+    content: '';
+    position: absolute;
+    inset: 48.6%;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* ---- the sleeve: two faces on one card ---- */
+  .flipper {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    width: var(--S);
+    height: var(--S);
+    transform-style: preserve-3d;
+    transform: rotateY(calc(var(--f) * 1deg));
+    will-change: transform;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 5px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    color: var(--ink);
+    background-color: var(--panel);
+    background-size: auto, 44px 44px, 44px 44px;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      inset 0 0 46px rgba(120, 92, 55, 0.2),
+      0 22px 44px rgba(30, 20, 60, 0.3);
+  }
+  .front {
+    background-image:
+      linear-gradient(90deg, rgba(60, 40, 15, 0.2), rgba(60, 40, 15, 0.06) 7px, transparent 16px),
+      linear-gradient(var(--panel-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--panel-grid) 1px, transparent 1px);
+    overflow: hidden;
+  }
+  /* the back: the same stock, turned over, so the spine is on the other edge */
+  .back {
+    transform: rotateY(180deg);
+    color: var(--panel);
+    background-color: #131315;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: calc(var(--S) * 0.035);
+    padding: calc(var(--S) * 0.065) calc(var(--S) * 0.085) calc(var(--S) * 0.05) calc(var(--S) * 0.065);
+    background-image:
+      linear-gradient(270deg, rgba(0, 0, 0, 0.55), transparent 16px),
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+      inset 0 0 46px rgba(0, 0, 0, 0.5),
+      0 22px 44px rgba(30, 20, 60, 0.3);
+  }
+  .back::before {
+    mix-blend-mode: screen;
+    opacity: 0.18;
+  }
+  /* printed-paper grain on both faces, never in the way of taps */
+  .face::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: 5px;
+    mix-blend-mode: multiply;
+    opacity: 0.55;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  /* front: the title, a pink label with groove rings, and the photo */
+  .title {
+    position: absolute;
+    z-index: 2;
+    left: 5%;
+    top: 3%;
+    margin: 0;
+    font-size: calc(var(--S) * 0.178);
+    line-height: 0.84;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .halo {
+    position: absolute;
+    left: 63%;
+    top: 31%;
+    width: 112%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, transparent 0 21.2%, rgba(17, 17, 18, 0.35) 21.2% 21.8%, transparent 21.8%),
+      radial-gradient(circle, var(--pink) 0 21.2%, transparent 21.5%),
+      repeating-radial-gradient(circle, transparent 0 6px, rgba(17, 17, 18, 0.075) 6px 7px);
+    box-shadow: 0 0 0 1.5px rgba(17, 17, 18, 0.22), 0 0 0 7px rgba(17, 17, 18, 0.035);
+  }
+  .photo {
+    position: absolute;
+    left: 68%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: auto;
+    height: 80%;
+    z-index: 3;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .turn {
+    all: unset;
+    position: absolute;
+    z-index: 5;
+    right: 4%;
+    bottom: 4%;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--panel);
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .turn :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .turn:hover {
+    transform: rotate(-40deg);
+  }
+  .turn:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 3px;
+  }
+  .back .turn {
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .fine .turn {
+    position: relative;
+    right: auto;
+    bottom: auto;
+  }
+
+  /* back: stickers stuck on in a grid, with a little small print */
+  .back::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: 88%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.08), inset 0 0 0 8px rgba(255, 255, 255, 0.02);
+  }
+  .stickers {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--S) * 0.03);
+    justify-items: center;
+    align-items: center;
+    align-content: space-between;
+  }
+  .fine {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+  }
+  .lines {
+    display: grid;
+    gap: 5px;
+  }
+  .lines i {
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(242, 236, 228, 0.28);
+  }
+  .lines i:nth-child(1) { width: 92%; }
+  .lines i:nth-child(2) { width: 74%; }
+  .lines i:nth-child(3) { width: 56%; }
+  .barcode {
+    width: calc(var(--S) * 0.15);
+    height: calc(var(--S) * 0.09);
+    padding: 3px 5px;
+    background-color: var(--panel);
+    background-clip: content-box;
+    border: 3px solid var(--panel);
+    background-image: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 13px);
+    opacity: 0.85;
+  }
+  .sticker {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--c);
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--font-sticker);
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    box-shadow: 0 0 0 3px #fff, 0 4px 9px rgba(40, 25, 5, 0.3);
+    transform: rotate(var(--r, 0deg));
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    font-size: clamp(13px, calc(var(--S) * 0.047), 20px);
+  }
+  .sticker:hover,
+  .sticker:focus-visible {
+    transform: rotate(0deg) translateY(-3px) scale(1.07);
+    box-shadow: 0 0 0 3px #fff, 0 10px 18px rgba(40, 25, 5, 0.35);
+  }
+  .sticker:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 5px;
+  }
+  /* a corner peels up on hover */
+  .sticker:not(.st-a):not(.st-f)::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 0;
+    height: 0;
+    border-radius: 0 0 12px 0;
+    background: linear-gradient(135deg, #fff 50%, rgba(40, 25, 5, 0.22) 50%);
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+  .sticker:not(.st-a):not(.st-f):hover::after,
+  .sticker:not(.st-a):not(.st-f):focus-visible::after {
+    width: 18px;
+    height: 18px;
+  }
+  .sticker small {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+  }
+  .st-a { --r: -5deg; width: max(100px, calc(var(--S) * 0.3)); aspect-ratio: 1; border-radius: 50%; place-content: center; text-align: center; padding: 6px; font-size: clamp(13px, calc(var(--S) * 0.042), 17px); }
+  .st-b { --r: 3deg; }
+  .st-c { --r: -3deg; }
+  .st-d { --r: 4deg; }
+  .st-e { --r: -4deg; }
+  .st-f { --r: 6deg; width: max(92px, calc(var(--S) * 0.265)); aspect-ratio: 1; border-radius: 50%; place-content: center; text-align: center; padding: 6px; font-size: clamp(12px, calc(var(--S) * 0.038), 15px); }
+
+  /* ---- before the script runs, or without it: the front and then the back, stacked, nothing turns ---- */
+  .album:not(.on) .flipper {
+    position: relative;
+    height: auto;
+    transform: none;
+    display: grid;
+    gap: 28px;
+  }
+  .album:not(.on) .face {
+    position: relative;
+    width: var(--S);
+    height: var(--S);
+  }
+  .album:not(.on) .back {
+    transform: none;
+  }
+  .album:not(.on) .turn,
+  .album:not(.on) .rec {
+    display: none;
+  }
+  .album:not(.on) .scene {
+    height: auto;
+  }
+
+  /* ---- phones: the record slides out below the sleeve instead of beside it ---- */
+  @container (max-width: 860px) {
+    .album {
+      --S: min(78cqw, 290px, 38svh);
+    }
+    .scene {
+      --rest: 0.8;
+      --full: 0.9;
+      width: var(--S);
+      height: calc(var(--S) * 1.66);
+      margin-inline: auto;
+    }
+    .rec {
+      left: calc(var(--S) * 0.035);
+      top: calc(var(--S) * (0.035 + var(--s) * 0.8));
+      will-change: top;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vinyl {
+      animation: none;
+    }
+    .sticker,
+    .turn {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const album = document.querySelector<HTMLElement>('[data-album]');
+  const scene = album?.querySelector<HTMLElement>('[data-scene]');
+  const flipper = album?.querySelector<HTMLElement>('[data-flipper]');
+  const rec = album?.querySelector<HTMLButtonElement>('[data-rec]');
+  const front = album?.querySelector<HTMLElement>('[data-front]');
+  const back = album?.querySelector<HTMLElement>('[data-back]');
+  if (album && scene && flipper && rec && front && back) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let s = 0, vs = 0, ts = 0, f = 0, vf = 0, tf = 0, raf = 0, last = 0, rest = 0.775, full = 1;
+    let state: 'front' | 'back' | 'busy' = 'busy';
+    let timers: number[] = [];
+    const ms = (n: number) => (reduce.matches ? 0 : n);
+    const later = (fn: () => void, n: number) => timers.push(window.setTimeout(fn, ms(n)));
+    const cancel = () => { timers.forEach(clearTimeout); timers = []; };
+    const cfg = () => {
+      const cs = getComputedStyle(scene);
+      rest = parseFloat(cs.getPropertyValue('--rest')) || 0.775;
+      full = parseFloat(cs.getPropertyValue('--full')) || 1;
+    };
+    const apply = () => {
+      scene.style.setProperty('--s', s.toFixed(4));
+      scene.style.setProperty('--f', f.toFixed(2));
+    };
+    const step = (now: number) => {
+      raf = 0;
+      const dt = Math.min(0.04, (now - last) / 1000); last = now;
+      if (reduce.matches) { s = ts; f = tf; vs = vf = 0; }
+      else {
+        vs += ((ts - s) * 26 - vs * 8.5) * dt; s += vs * dt;
+        vf += ((tf - f) * 30 - vf * 6.5) * dt; f += vf * dt;
+      }
+      s = Math.min(1.06, Math.max(-0.02, s));
+      apply();
+      if (Math.abs(ts - s) > 0.001 || Math.abs(tf - f) > 0.05 || Math.abs(vs) > 0.001 || Math.abs(vf) > 0.05) raf = requestAnimationFrame(step);
+    };
+    const go = (ns: number, nf: number) => { ts = ns; tf = nf; if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+    const snap = (ns: number, nf: number) => { s = ts = ns; f = tf = nf; vs = vf = 0; apply(); };
+    const face = (which: 'front' | 'back') => {
+      const showBack = which === 'back';
+      (front as HTMLElement & { inert: boolean }).inert = showBack;
+      (back as HTMLElement & { inert: boolean }).inert = !showBack;
+      front.setAttribute('aria-hidden', String(showBack));
+      back.setAttribute('aria-hidden', String(!showBack));
+    };
+
+    // put the record away, then turn the sleeve over to the stickers
+    const toBack = () => {
+      if (state !== 'front') return;
+      cancel(); state = 'busy';
+      go(0, 0);
+      later(() => { rec.style.visibility = 'hidden'; go(0, 180); }, 650);
+      later(() => {
+        face('back'); state = 'back';
+        back.querySelector<HTMLButtonElement>('[data-turn]')?.focus({ preventScroll: true });
+      }, 1750);
+    };
+    // turn the sleeve back to the front, then slide the record out again
+    const toFront = () => {
+      if (state !== 'back') return;
+      cancel(); state = 'busy';
+      face('front');
+      go(0, 0);
+      later(() => { rec.style.visibility = ''; go(rest, 0); }, 1050);
+      later(() => { state = 'front'; rec.focus({ preventScroll: true }); }, 1900);
+    };
+
+    cfg();
+    let played = false;
+    try { played = sessionStorage.getItem('album-intro') === '1'; } catch { /* storage can be blocked */ }
+    if (reduce.matches || played) { snap(rest, 0); state = 'front'; }
+    else {
+      snap(0, 0);
+      try { sessionStorage.setItem('album-intro', '1'); } catch { /* ignore */ }
+      later(() => go(rest, 0), 600);
+      later(() => { state = 'front'; }, 1500);
+    }
+
+    rec.addEventListener('click', toBack);
+    front.querySelector('[data-turn]')?.addEventListener('click', toBack);
+    back.querySelector('[data-turn]')?.addEventListener('click', toFront);
+    // hover slides the record a little further out
+    scene.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && state === 'front') go(full, 0); });
+    scene.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && state === 'front') go(rest, 0); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state === 'back') toFront(); });
+    window.addEventListener('resize', () => { cfg(); if (state === 'front') snap(rest, 0); });
+  }
+</script>

@@ -10,9 +10,11 @@ interface Props {
   description?: string;
   /** Keep the page out of search results (e.g. the 404 page). */
   noindex?: boolean;
+  /** 'paper' prints the page on pale paper instead of the dark ground (the home page). */
+  theme?: 'paper';
 }
 
-const { title, description = site.description, noindex = false } = Astro.props;
+const { title, description = site.description, noindex = false, theme } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.title}`;
 
 // Link-preview image: public/og/<page>.png, made by scripts/og.mjs. '/projects/x' -> 'projects-x'.
@@ -71,7 +73,7 @@ const person = {
       href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@900&display=swap"
     />
   </head>
-  <body>
+  <body data-theme={theme}>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
     <FullMenu />

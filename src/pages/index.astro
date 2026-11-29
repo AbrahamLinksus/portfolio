@@ -1,189 +1,47 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import StickerPanel from '../components/StickerPanel.astro';
-import { site, roles } from '../site';
-import ProjectCard from '../components/ProjectCard.astro';
-import { getProjects } from '../lib/projects';
-
-const featured = (await getProjects()).filter((p) => p.data.featured);
+import Album from '../components/Album.astro';
+import { site } from '../site';
 ---
 
-<BaseLayout>
-  <section class="hero container">
-    <p class="status"><span class="status-tag">Open to work</span>Software · AI · Data</p>
-    <h1 class="display headline">{site.title}</h1>
-    <div class="intro">
+<BaseLayout theme="paper">
+  <section class="home container">
+    <Album photo="/images/me.webp" photoAlt="Jake Roberts" title={site.title} />
+    <div class="home-text">
+      <p class="desc">
+        I'm {site.name}. I build software and write up how I made it: the problem, the decisions, and what I'd do differently.
+      </p>
       <a class="cta" href="/contact">Get in touch →</a>
-    </div>
-    <StickerPanel photo="/images/me.webp" photoAlt="Jake Roberts">
-      I'm {site.name}. I build software and write up how I made it: the problem, the decisions, and what I'd do
-      differently.
-    </StickerPanel>
-  </section>
-
-  <section class="open container" aria-labelledby="open-title">
-    <div class="open-head">
-      <span class="label">Currently open to</span>
-      <h2 id="open-title" class="display open-title">Roles I'm<br />ready to run</h2>
-    </div>
-    <ol class="roles">
-      {
-        roles.map((r, i) => (
-          <li class:list={['role', { first: i === 0 }]} style={`--c: ${r.color}`}>
-            <span class="rank">{r.rank}</span>
-            <span class="tag">{r.tag}</span>
-            <span class="name">{r.role}</span>
-            <span class="pun">{r.pun}</span>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <div class="work-link container">
-    <a href="/projects">See all projects →</a>
-  </div>
-
-  <section class="work container" aria-labelledby="work-title">
-    <div class="work-head">
-      <div class="open-head">
-        <span class="label">Selected work</span>
-        <h2 id="work-title" class="display open-title">Things I've<br />built</h2>
-      </div>
-      <a class="cta" href="/projects">All projects →</a>
-    </div>
-    <div class="work-grid">
-      {featured.map((project, i) => <ProjectCard project={project} index={i} />)}
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .hero {
-    padding-top: 8px;
-  }
-  .status {
-    display: inline-flex;
+  .home {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(28px, 5cqw, 64px);
     align-items: center;
-    gap: 12px;
-    margin: 0 0 16px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
+    min-height: calc(100svh - 120px);
+    padding-block: 12px 56px;
   }
-  /* Small lime sticker, matching the stickers on the panel below. */
-  .status-tag {
-    display: inline-block;
-    padding: 5px 10px 4px;
-    border-radius: 7px;
-    background: var(--lime);
-    color: var(--ink);
-    font-family: var(--font-sticker);
-    font-weight: 800;
-    font-size: 12px;
-    letter-spacing: 0.02em;
-    transform: rotate(-3deg);
-    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  .home :global(.album) {
+    order: 2;
+    justify-self: center;
   }
-
-  .open {
-    padding-top: 88px;
-    display: grid;
-    gap: 28px;
+  .home-text {
+    order: 1;
   }
-  .open-head {
-    display: grid;
-    gap: 10px;
-  }
-  .open-title {
-    font-size: clamp(44px, 7vw, 80px);
-  }
-  .roles {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: 1.25fr 1.12fr 1fr;
-    align-items: end;
-    gap: 16px;
-  }
-  /* Each card steps down a little in size, by priority. */
-  .role:nth-child(1) { --pad: 26px; --rank: 72px; --name: clamp(24px, 3vw, 34px); --min: 248px; }
-  .role:nth-child(2) { --pad: 22px; --rank: 62px; --name: clamp(21px, 2.6vw, 29px); --min: 222px; }
-  .role:nth-child(3) { --pad: 19px; --rank: 54px; --name: clamp(19px, 2.3vw, 25px); --min: 198px; }
-  .role {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-content: start;
-    gap: 10px 12px;
-    padding: var(--pad);
-    min-height: var(--min);
-    border: 1.5px solid var(--line);
-    border-radius: 16px;
-    min-width: 0;
-  }
-  .role.first {
-    background: var(--c);
-    border-color: var(--c);
-    color: var(--ink);
-  }
-  .rank {
-    font-family: var(--font-display);
-    font-size: var(--rank);
-    line-height: 0.9;
-    color: var(--c);
-  }
-  .first .rank {
-    color: var(--ink);
-  }
-  .tag {
-    align-self: start;
-    justify-self: end;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 4px 10px;
-    border-radius: 99px;
-    background: var(--c);
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .first .tag {
-    background: var(--ink);
-    color: var(--c);
-  }
-  .name {
-    grid-column: 1 / -1;
-    font-family: var(--font-sticker);
-    font-weight: 800;
-    text-transform: uppercase;
-    font-size: var(--name);
-    line-height: 1;
-    margin-top: 8px;
-  }
-  .pun {
-    grid-column: 1 / -1;
-    font-size: 15px;
-    color: var(--muted);
-  }
-  .first .pun {
-    color: var(--ink);
-  }
-  .headline {
-    font-size: clamp(56px, 13.6vw, 160px);
-  }
-  .intro {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: 32px;
-    align-items: end;
-    padding: 24px 0 32px;
+  .desc {
+    margin: 0 0 26px;
+    max-width: 30ch;
+    font-size: clamp(20px, 2.1vw, 27px);
+    line-height: 1.45;
+    color: var(--fg);
   }
   .cta {
-    grid-column: 2;
+    display: inline-block;
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.04em;
@@ -193,65 +51,22 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
     border-bottom: 1.5px solid currentColor;
     padding-bottom: 2px;
   }
-  .work {
-    padding-top: 96px;
-    display: grid;
-    gap: 28px;
-  }
-  .work-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .work-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-    gap: 16px;
-  }
-  /* On phones the project cards are replaced by one link to the Projects page. */
-  .work-link {
-    display: none;
-  }
-  @media (max-width: 640px) {
-    .work {
-      display: none;
-    }
-    .work-link {
-      display: block;
-      margin-top: 44px;
-    }
-    .work-link a {
-      display: inline-block;
-      padding-bottom: 6px;
-      border-bottom: 2px solid currentColor;
-      font-size: 17px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--pink);
-    }
-  }
   @media (max-width: 860px) {
-    .roles {
-      grid-template-columns: 1fr;
-      justify-items: start;
+    .home {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+      gap: 26px;
+      padding-block: 8px 40px;
     }
-    .role { min-height: 0; }
-    .role:nth-child(1) { width: 100%; }
-    .role:nth-child(2) { width: 95%; }
-    .role:nth-child(3) { width: 90%; }
-  }
-  @media (max-width: 760px) {
-    .intro {
-      grid-template-columns: 1fr;
-      gap: 14px;
+    .home :global(.album) {
+      order: 1;
     }
-    .cta {
-      grid-column: auto;
-      justify-self: start;
+    .home-text {
+      order: 2;
+    }
+    .desc {
+      max-width: 36ch;
+      font-size: 19px;
     }
   }
 </style>

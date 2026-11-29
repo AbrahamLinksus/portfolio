@@ -35,6 +35,16 @@
   --gutter-r: max(20px, env(safe-area-inset-right, 0px));
 }
 
+/* A page can be printed on pale paper instead of the dark ground; the black records and bright covers pop on it. */
+[data-theme='paper'] {
+  --bg: #e6e5ef;
+  --fg: #111112;
+  --muted: #4d4b57;
+  --line: #c6c4d4;
+  --surface: #dcdae8;
+  color-scheme: light;
+}
+
 *,
 *::before,
 *::after {

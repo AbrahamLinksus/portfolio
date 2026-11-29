@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
 import { intro, chain, activities } from '../data/about';
 import { getProjects, colorVar } from '../lib/projects';
+import { roles } from '../site';
 
 // Second photo of Jake, beside the story. Leave empty to show the placeholder frame.
 const photo = '/images/about/portrait.webp';
@@ -40,6 +41,25 @@ const built = chain.map((c, i) => {
       <div class="intro">
         {intro.map((p, i) => <p class:list={{ lead: i === 0 }}>{p}</p>)}
       </div>
+
+      <section aria-labelledby="roles-title">
+        <div class="sec-head">
+          <h2 id="roles-title" class="display sec-title">Roles I'm prepared for</h2>
+          <span class="label">Currently open to</span>
+        </div>
+        <ol class="roles">
+          {
+            roles.map((r, i) => (
+              <li class:list={['role', { first: i === 0 }]} style={`--c: ${r.color}`}>
+                <span class="rank">{r.rank}</span>
+                <span class="name">{r.role}</span>
+                <span class="tag">{r.tag}</span>
+                <span class="pun">{r.pun}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
 
       <section aria-labelledby="path-title">
         <div class="sec-head">
@@ -207,6 +227,74 @@ const built = chain.map((c, i) => {
   }
   .sec-title {
     font-size: clamp(32px, 4vw, 48px);
+  }
+
+  /* Roles: three rows, the first one filled, each with a rank, a name, a tag and a line. */
+  .roles {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .role {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'rank name tag' 'rank pun pun';
+    align-items: center;
+    gap: 2px 18px;
+    padding: 16px 20px;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    min-width: 0;
+  }
+  .role.first {
+    background: var(--c);
+    border-color: var(--c);
+    color: var(--ink);
+  }
+  .rank {
+    grid-area: rank;
+    font-family: var(--font-display);
+    font-size: 56px;
+    line-height: 0.9;
+    color: var(--c);
+  }
+  .role.first .rank {
+    color: var(--ink);
+  }
+  .role .name {
+    grid-area: name;
+    font-family: var(--font-sticker);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(20px, 2.4vw, 28px);
+    line-height: 1;
+  }
+  .role .tag {
+    grid-area: tag;
+    justify-self: end;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--c);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .role.first .tag {
+    background: var(--ink);
+    color: var(--c);
+  }
+  .role .pun {
+    grid-area: pun;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .role.first .pun {
+    color: var(--ink);
   }
 
   /* One vertical timeline: coloured dots on a thin line, no boxes. */
