@@ -1,0 +1,322 @@
+---
+// A motion layer for every page. It adds no content and changes no layout:
+//  1. a small record in the corner that turns as you scroll, with a tonearm that shows how far down the page you are
+//  2. a record-colour wipe when you move between pages (the pages stay separate pages)
+//  3. gentle scroll-linked movement on elements that already exist (stickers, cards, steps, tickets)
+//  4. thin "track gap" lines that draw in between sections
+// The record in the corner is also the on/off switch. Reduced-motion settings start it switched off.
+---
+
+<button class="vs-btn" type="button" aria-pressed="true" aria-label="Scroll animations" data-vs-btn>
+  <span class="vs-disc" data-vs-disc aria-hidden="true"><span class="vs-label"></span></span>
+  <svg class="vs-arm" viewBox="0 0 76 76" aria-hidden="true" focusable="false">
+    <circle cx="68" cy="8" r="4.2" fill="#2a2a2c" stroke="#a7a29b" stroke-width="1" />
+    <line data-vs-arm x1="68" y1="8" x2="40" y2="40" stroke="#f2ece4" stroke-width="2" stroke-linecap="round" />
+    <circle data-vs-tip cx="40" cy="40" r="2.6" fill="#f2ece4" />
+  </svg>
+</button>
+
+<style is:global>
+  .vs-btn {
+    all: unset;
+    position: fixed;
+    z-index: 40;
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: 76px;
+    height: 76px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vs-btn:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
+  .vs-disc {
+    position: absolute;
+    left: 6px;
+    top: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background:
+      conic-gradient(from 20deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.14) 9%, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.11) 59%, rgba(255, 255, 255, 0) 72%),
+      repeating-radial-gradient(circle at 50% 50%, #09090a 0 1.5px, #1a1a1d 1.5px 2.5px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    will-change: transform;
+  }
+  .vs-label {
+    position: absolute;
+    inset: 33%;
+    border-radius: 50%;
+    background: var(--vs-c, var(--pink));
+    transition: background 0.4s;
+  }
+  .vs-label::after {
+    content: '';
+    position: absolute;
+    inset: 38%;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .vs-btn[aria-pressed='false'] {
+    opacity: 0.55;
+  }
+  .vs-btn[aria-pressed='false'] .vs-arm {
+    transform: rotate(-26deg);
+    transform-origin: 68px 8px;
+  }
+  .vs-arm {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition: transform 0.3s;
+  }
+  @media (max-width: 640px) {
+    .vs-btn {
+      transform: scale(0.8);
+      transform-origin: 100% 100%;
+    }
+  }
+
+  /* page wipe */
+  .vs-wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+  }
+  html[data-vs-arrive] body {
+    visibility: hidden;
+  }
+
+  /* track gaps */
+  .vs-gap {
+    position: absolute;
+    top: 0;
+    left: var(--gutter-l, 20px);
+    right: var(--gutter-r, 20px);
+    height: 9px;
+    pointer-events: none;
+    --p: 0;
+  }
+  .vs-gap::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    height: 1px;
+    background: var(--muted);
+    opacity: 0.5;
+    transform: scaleX(var(--p));
+    transform-origin: 0 50%;
+  }
+  .vs-gap::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(var(--p) * 100% - 4.5px);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--vs-c, var(--pink));
+    opacity: calc(var(--p) * 2 - 0.2);
+  }
+  body.vs-off .vs-gap::before {
+    transform: none;
+  }
+  body.vs-off .vs-gap::after {
+    display: none;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.querySelector<HTMLButtonElement>('[data-vs-btn]')!;
+  const disc = btn.querySelector<HTMLElement>('[data-vs-disc]')!;
+  const arm = btn.querySelector<SVGLineElement>('[data-vs-arm]')!;
+  const tip = btn.querySelector<SVGCircleElement>('[data-vs-tip]')!;
+  const reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Colour of the record for this page (matches the menu colours).
+  const colorFor = (path: string) => {
+    if (/about/.test(path)) return '#5cc8c0';
+    if (/projects/.test(path)) return '#f4507a';
+    if (/now/.test(path)) return '#ff8a1f';
+    if (/skills/.test(path)) return '#f6d23a';
+    if (/contact/.test(path)) return '#9bdb6a';
+    return '#f2ece4';
+  };
+  root.style.setProperty('--vs-c', colorFor(location.pathname));
+
+  // On / off, remembered per browser. Reduced motion starts it off unless the visitor switched it on.
+  let stored: string | null = null;
+  try { stored = localStorage.getItem('vs-motion'); } catch { /* storage can be blocked */ }
+  let motion = stored ? stored === 'on' : !reduceQ.matches;
+  const setMotion = (on: boolean, save = true) => {
+    motion = on;
+    btn.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('vs-off', !on);
+    if (!on) reset();
+    else kick();
+    if (save) { try { localStorage.setItem('vs-motion', on ? 'on' : 'off'); } catch { /* ignore */ } }
+  };
+
+  // ---------- 4. track gaps (decorative, added after the content so nothing shifts) ----------
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section'));
+  const gaps = sections.slice(1).map((s) => {
+    if (getComputedStyle(s).position === 'static') s.style.position = 'relative';
+    const g = document.createElement('div');
+    g.className = 'vs-gap';
+    g.setAttribute('aria-hidden', 'true');
+    s.append(g);
+    return { g, s };
+  });
+
+  // ---------- 3. elements that move with the scroll ----------
+  const rises = Array.from(document.querySelectorAll<HTMLElement>('.role, .card, .step, .ticket-wrap, .group, .field'));
+  const stickers = Array.from(document.querySelectorAll<HTMLElement>('.sticker'));
+  const SPEEDS = [-0.1, 0.08, 0.12, -0.08, 0.1, 0.14];
+  const photo = document.querySelector<HTMLElement>('.panel .photo');
+  const headline = document.querySelector<HTMLElement>('.hero .headline');
+  const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  const ease = (x: number) => 1 - Math.pow(1 - x, 3);
+
+  function reset() {
+    rises.forEach((e) => { e.style.translate = ''; e.style.rotate = ''; });
+    stickers.forEach((e) => { e.style.translate = ''; e.style.rotate = ''; });
+    if (photo) photo.style.translate = '';
+    if (headline) { headline.style.translate = ''; headline.style.opacity = ''; }
+    gaps.forEach(({ g }) => g.style.setProperty('--p', '1'));
+    disc.style.transform = '';
+  }
+
+  // ---------- 1. the record in the corner ----------
+  let angle = 0, vel = 0, lastY = window.scrollY, lastMove = 0, raf = 0, burst = 0;
+  const C = { x: 34, y: 48 }, P = { x: 68, y: 8 }, L = 44;
+  const setArm = (p: number) => {
+    // The needle moves from the outer groove to the label as you read down the page.
+    const r = 26 - 14 * p, dx = C.x - P.x, dy = C.y - P.y, d = Math.hypot(dx, dy);
+    const a = (r * r - L * L + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r * r - a * a));
+    const mx = C.x + (a * (P.x - C.x)) / d, my = C.y + (a * (P.y - C.y)) / d;
+    const tx = mx + (h * (P.y - C.y)) / d, ty = my - (h * (P.x - C.x)) / d;
+    const bx = mx - (h * (P.y - C.y)) / d, by = my + (h * (P.x - C.x)) / d;
+    const [x, y] = tx < bx ? [tx, ty] : [bx, by];
+    arm.setAttribute('x2', x.toFixed(1)); arm.setAttribute('y2', y.toFixed(1));
+    tip.setAttribute('cx', x.toFixed(1)); tip.setAttribute('cy', y.toFixed(1));
+  };
+  setArm(0);
+
+  function frame() {
+    raf = 0;
+    if (!motion) return;
+    const vh = window.innerHeight, y = window.scrollY;
+    const docH = Math.max(1, document.documentElement.scrollHeight - vh);
+    const prog = clamp(y / docH, 0, 1);
+
+    // record: turns with the scroll, keeps a little momentum, spins up while changing page
+    vel += (y - lastY) * 0.1; lastY = y;
+    vel *= 0.93; if (burst > 0) { vel = Math.max(vel, 26); burst--; }
+    vel = clamp(vel, -45, 45);
+    angle += vel;
+    disc.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+    setArm(prog);
+
+    // elements rise into place as they enter, and settle like a record dropping
+    rises.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const reach = r.top + y - docH; // lowest the top can ever be on screen at the very end of the page
+      const full = Math.max(vh * 0.62, reach + 2);
+      const q = ease(clamp((vh * 0.98 - r.top) / Math.max(40, vh * 0.98 - full), 0, 1));
+      el.style.translate = `0 ${((1 - q) * 70).toFixed(1)}px`;
+      el.style.rotate = `${((1 - q) * (el.matches('.card, .role') ? 4 : 0)).toFixed(2)}deg`;
+    });
+
+    // stickers and photo drift at different speeds
+    stickers.forEach((el, i) => {
+      const box = (el.parentElement as HTMLElement).getBoundingClientRect();
+      const d = box.top + box.height / 2 - vh / 2, sp = SPEEDS[i % SPEEDS.length];
+      el.style.translate = `0 ${(-d * sp).toFixed(1)}px`;
+      el.style.rotate = `${(d * sp * 0.012).toFixed(2)}deg`;
+    });
+    if (photo) {
+      const box = (photo.parentElement as HTMLElement).getBoundingClientRect();
+      photo.style.translate = `0 ${(-(box.top + box.height / 2 - vh / 2) * 0.04).toFixed(1)}px`;
+    }
+    if (headline) {
+      const p = clamp(y / (vh * 0.9), 0, 1);
+      headline.style.translate = `${(-p * 5).toFixed(2)}vw 0`;
+      headline.style.opacity = String(1 - p * 0.55);
+    }
+
+    // track gaps draw in
+    gaps.forEach(({ g, s }) => {
+      const top = s.getBoundingClientRect().top;
+      g.style.setProperty('--p', clamp((vh * 0.92 - top) / (vh * 0.3), 0, 1).toFixed(3));
+    });
+
+    if (Math.abs(vel) > 0.05 || performance.now() - lastMove < 250 || burst > 0) raf = requestAnimationFrame(frame);
+  }
+  function kick() { lastMove = performance.now(); if (!raf && motion) raf = requestAnimationFrame(frame); }
+  window.addEventListener('scroll', kick, { passive: true });
+  window.addEventListener('resize', kick);
+
+  // ---------- 2. the wipe between pages ----------
+  const pos = () => { const r = disc.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const grooves = (x: number, y: number) => `repeating-radial-gradient(circle at ${x}px ${y}px, rgba(0,0,0,0) 0 9px, rgba(0,0,0,0.09) 9px 10px)`;
+  function overlay(color: string, from: number, to: number, ms: number) {
+    const { x, y } = pos();
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20;
+    const el = document.createElement('div');
+    el.className = 'vs-wipe';
+    el.style.background = `${grooves(x, y)}, ${color}`;
+    document.body.append(el);
+    const shape = (k: number) => `circle(${(k * reach).toFixed(0)}px at ${x}px ${y}px)`;
+    const a = el.animate([{ clipPath: shape(from) }, { clipPath: shape(to) }], { duration: ms, easing: 'cubic-bezier(0.65, 0, 0.25, 1)', fill: 'forwards' });
+    return { el, done: a.finished.catch(() => undefined) };
+  }
+  document.addEventListener('click', (e) => {
+    if (!motion || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || u.pathname === location.pathname) return;
+    e.preventDefault();
+    (document.querySelector('dialog[open]') as HTMLDialogElement | null)?.close();
+    const color = colorFor(u.pathname);
+    burst = 16; kick();
+    const w = overlay(color, 0, 1, 460);
+    let left = false;
+    const go = () => {
+      if (left) return; left = true;
+      try { sessionStorage.setItem('vs-wipe', color); } catch { /* ignore */ }
+      location.href = u.href;
+    };
+    w.done.then(go); setTimeout(go, 900);
+  });
+  // coming back with the browser's back button can show the page with the wipe still on it
+  window.addEventListener('pageshow', (e) => { if (e.persisted) document.querySelectorAll('.vs-wipe').forEach((n) => n.remove()); });
+
+  // arriving: the colour drains back into the record
+  const arrive = root.getAttribute('data-vs-arrive');
+  if (arrive) {
+    if (motion) {
+      const w = overlay(arrive, 1, 0, 620);
+      root.removeAttribute('data-vs-arrive');
+      root.style.background = '';
+      w.done.then(() => w.el.remove());
+      burst = 20;
+    } else {
+      root.removeAttribute('data-vs-arrive');
+      root.style.background = '';
+    }
+  }
+
+  btn.addEventListener('click', () => setMotion(!motion));
+  setMotion(motion, false);
+  kick();
+</script>

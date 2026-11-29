@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import FullMenu from '../components/FullMenu.astro';
 import Footer from '../components/Footer.astro';
+import VinylScroll from '../components/VinylScroll.astro';
 import { site } from '../site';
 
 interface Props {
@@ -64,6 +65,18 @@ const person = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     {path === '' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <!-- Arriving from another page: hold the page-wipe colour until the motion layer takes over. -->
+    <script is:inline>
+      try {
+        var c = sessionStorage.getItem('vs-wipe');
+        if (c) {
+          sessionStorage.removeItem('vs-wipe');
+          document.documentElement.setAttribute('data-vs-arrive', c);
+          document.documentElement.style.background = c;
+          setTimeout(function () { document.documentElement.removeAttribute('data-vs-arrive'); document.documentElement.style.background = ''; }, 2500);
+        }
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -79,6 +92,7 @@ const person = {
       <slot />
     </main>
     <Footer />
+    <VinylScroll />
   </body>
 </html>
 
