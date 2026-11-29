@@ -1,6 +1,7 @@
 ---
 // The home hero: a record sleeve with the cut-out photo, a vinyl that slides out of it, and tilted stickers that link
-// to each section. The sleeve and record are decoration (hidden from screen readers); the stickers are the real links.
+// to each section. Pressing the record opens the sleeve, and the slot text (the intro) lights up word by word on the
+// inside of it like liner notes. The text is real page text; it is only covered by the sleeve until it is opened.
 interface Props {
   photo: string; // path to a transparent, black-and-white cut-out (e.g. /images/me.webp)
   photoAlt?: string;
@@ -29,10 +30,14 @@ const stickers = [
         ))
       }
     </nav>
-    <div class="deck" data-deck aria-hidden="true">
-      <div class="inner"></div>
-      <div class="rec"><div class="vinyl"></div></div>
-      <div class="facewrap">
+    <div class="deck" data-deck>
+      <div class="inner" aria-hidden="true"></div>
+      <p class="notes" id="liner-notes" data-notes><slot /></p>
+      <button class="rec" type="button" aria-expanded="false" aria-controls="liner-notes" aria-label="Play the record to read the liner notes" data-rec>
+        <span class="vinyl" aria-hidden="true"></span>
+        <span class="play" aria-hidden="true"></span>
+      </button>
+      <div class="facewrap" aria-hidden="true">
         <div class="face">
           <span class="halo"></span>
           <span class="barcode"></span>
@@ -43,7 +48,7 @@ const stickers = [
     <span class="visually-hidden">{photoAlt}</span>
   </div>
 </div>
-<noscript><style>.panel[data-pending] .rec { visibility: visible; }</style></noscript>
+<noscript><style>.panel[data-pending] .rec { visibility: visible; } .panel .deck[data-deck] { --a: 0.58; }</style></noscript>
 
 <style>
   .panel {
@@ -79,8 +84,13 @@ const stickers = [
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 26px 56px rgba(0, 0, 0, 0.55);
   }
   .rec {
+    all: unset;
+    display: block;
+    box-sizing: border-box;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     position: absolute;
-    z-index: 1;
+    z-index: 2;
     width: 93%;
     aspect-ratio: 1;
     top: 3.5%;
@@ -88,7 +98,44 @@ const stickers = [
     translate: 0 calc((1 - var(--a)) * (1 - min(1, var(--s) * 3)) * 14%);
     will-change: left, translate;
   }
+  .rec:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 6px;
+    border-radius: 50%;
+  }
+  /* play / pause mark on the label; it sits outside the spinning part so it stays upright */
+  .play {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 50%;
+    width: 17%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--pink);
+    box-shadow: inset 0 0 0 2px rgba(17, 17, 18, 0.18);
+  }
+  .play::after {
+    content: '';
+    position: absolute;
+    inset: 24%;
+    background: var(--ink);
+    clip-path: polygon(26% 4%, 96% 50%, 26% 96%);
+    opacity: 0.9;
+    transition: opacity 0.2s;
+  }
+  .deck.is-open .play::after {
+    clip-path: none;
+    inset: 26%;
+    background: linear-gradient(90deg, var(--ink) 0 32%, transparent 32% 68%, var(--ink) 68%);
+  }
+  .rec:hover .play::after,
+  .rec:focus-visible .play::after {
+    opacity: 1;
+  }
   .vinyl {
+    display: block;
     width: 100%;
     height: 100%;
     border-radius: 50%;
@@ -127,6 +174,26 @@ const stickers = [
     visibility: hidden;
   }
 
+  /* liner notes: printed on the inside of the sleeve, kept left of the record while it is pulled out */
+  .notes {
+    position: absolute;
+    z-index: 1;
+    left: 7%;
+    top: 7%;
+    width: 72%;
+    margin: 0;
+    color: var(--fg);
+    font-size: max(15px, calc(var(--S) * 0.046));
+    line-height: 1.45;
+    cursor: default;
+  }
+  .notes :global(.w) {
+    opacity: 0.18;
+    transition: opacity 0.3s ease;
+  }
+  .notes :global(.w.on) {
+    opacity: 1;
+  }
   .facewrap {
     position: absolute;
     inset: 0;
@@ -301,7 +368,7 @@ const stickers = [
   if (panel && deck) {
     const reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
     let a = 0, va = 0, ta = 0, s = 0, vs = 0, ts = 0, raf = 0, last = 0, rest = 0.775, full = 1;
-    let state: 'closed' | 'rest' | 'busy' = 'closed';
+    let state: 'rest' | 'open' | 'busy' = 'busy';
     let timers: number[] = [];
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
     const cancel = () => { timers.forEach(clearTimeout); timers = []; };
@@ -338,13 +405,31 @@ const stickers = [
       later(() => go(0, rest), 1650);
       later(() => { state = 'rest'; }, 2400);
     };
-    // put it back
-    const putAway = () => {
+
+    // liner notes: the words of the intro light up one by one on the inside of the sleeve
+    const notes = deck.querySelector<HTMLElement>('[data-notes]')!;
+    const rec = deck.querySelector<HTMLButtonElement>('[data-rec]')!;
+    const words: HTMLElement[] = [];
+    const text = (notes.textContent ?? '').trim().replace(/\s+/g, ' ');
+    notes.textContent = '';
+    text.split(' ').forEach((w, i, all) => {
+      const sp = document.createElement('span');
+      sp.className = 'w'; sp.textContent = w; words.push(sp); notes.append(sp);
+      if (i < all.length - 1) notes.append(' ');
+    });
+    const openNotes = () => {
       cancel(); state = 'busy';
-      go(1, rest);
-      later(() => go(1, 0), 500);
-      later(() => go(0, 0), 1500);
-      later(() => { state = 'closed'; }, 2200);
+      deck.classList.add('is-open'); rec.setAttribute('aria-expanded', 'true');
+      go(1, full);
+      words.forEach((w, i) => (reduceQ.matches ? w.classList.add('on') : later(() => w.classList.add('on'), 500 + i * 115)));
+      later(() => { state = 'open'; }, 600);
+    };
+    const closeNotes = () => {
+      cancel(); state = 'busy';
+      words.forEach((w) => w.classList.remove('on'));
+      deck.classList.remove('is-open'); rec.setAttribute('aria-expanded', 'false');
+      go(0, rest);
+      later(() => { state = 'rest'; }, 700);
     };
 
     cfg();
@@ -358,10 +443,14 @@ const stickers = [
       later(pullOut, 700);
     }
 
-    // hover slides the record a little further out; click puts it away or pulls it out again
+    // hover slides the record a little further out; pressing the record or the sleeve opens and closes the liner notes
     deck.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && state === 'rest') go(0, full); });
     deck.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && state === 'rest') go(0, rest); });
-    deck.addEventListener('click', () => { if (state === 'rest') putAway(); else if (state === 'closed') pullOut(); });
+    deck.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('.notes')) return; // selecting the text should not close it
+      if (state === 'rest') openNotes(); else if (state === 'open') closeNotes();
+    });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state === 'open') { closeNotes(); rec.focus(); } });
     window.addEventListener('resize', () => { cfg(); if (state === 'rest') snap(0, rest); });
   }
 </script>

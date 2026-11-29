@@ -13,13 +13,12 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
     <p class="status"><span class="status-tag">Open to work</span>Software · AI · Data</p>
     <h1 class="display headline">{site.title}</h1>
     <div class="intro">
-      <p>
-        I'm {site.name}. I build software and write up how I made it: the problem, the decisions,
-        and what I'd do differently.
-      </p>
       <a class="cta" href="/contact">Get in touch →</a>
     </div>
-    <StickerPanel photo="/images/me.webp" photoAlt="Jake Roberts" />
+    <StickerPanel photo="/images/me.webp" photoAlt="Jake Roberts">
+      I'm {site.name}. I build software and write up how I made it: the problem, the decisions, and what I'd do
+      differently.
+    </StickerPanel>
   </section>
 
   <section class="open container" aria-labelledby="open-title">
@@ -183,13 +182,8 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
     align-items: end;
     padding: 24px 0 32px;
   }
-  .intro p {
-    margin: 0;
-    max-width: 46ch;
-    font-size: 15px;
-    color: var(--muted);
-  }
   .cta {
+    grid-column: 2;
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.04em;
@@ -256,6 +250,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured);
       gap: 14px;
     }
     .cta {
+      grid-column: auto;
       justify-self: start;
     }
   }
