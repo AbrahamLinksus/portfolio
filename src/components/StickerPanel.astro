@@ -1,7 +1,7 @@
 ---
-// The home hero: a record sleeve with the cut-out photo, a vinyl that slides out of it, and tilted stickers that link
-// to each section. Pressing the record opens the sleeve, and the slot text (the intro) lights up word by word on the
-// inside of it like liner notes. The text is real page text; it is only covered by the sleeve until it is opened.
+// The home hero: a record sleeve with the cut-out photo, a vinyl that slides out of it, and a sheet of stickers that link
+// to each section. Pressing the record opens the sleeve and the slot text (the intro) lights up word by word on the inside
+// like liner notes. The text is real page text; it is only covered by the sleeve until it is opened.
 interface Props {
   photo: string; // path to a transparent, black-and-white cut-out (e.g. /images/me.webp)
   photoAlt?: string;
@@ -20,18 +20,8 @@ const stickers = [
 
 <div class="panel" data-pending>
   <div class="stage">
-    <nav class="stickers" aria-label="Sections">
-      {
-        stickers.map((s) => (
-          <a class:list={['sticker', s.cls]} href={s.href} rel={s.href.startsWith('http') ? 'noopener' : undefined} style={`--c: ${s.color}`}>
-            <span class="t" set:html={s.title} />
-            {s.small && <small set:html={s.small} />}
-          </a>
-        ))
-      }
-    </nav>
     <div class="deck" data-deck>
-      <div class="inner" aria-hidden="true"></div>
+      <div class="inner" aria-hidden="true"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
       <p class="notes" id="liner-notes" data-notes><slot /></p>
       <button class="rec" type="button" aria-expanded="false" aria-controls="liner-notes" aria-label="Play the record to read the liner notes" data-rec>
         <span class="vinyl" aria-hidden="true"></span>
@@ -45,10 +35,20 @@ const stickers = [
         </div>
       </div>
     </div>
+    <nav class="sheet" aria-label="Sections">
+      {
+        stickers.map((s) => (
+          <a class:list={['sticker', s.cls]} href={s.href} rel={s.href.startsWith('http') ? 'noopener' : undefined} style={`--c: ${s.color}`}>
+            <span class="t" set:html={s.title} />
+            {s.small && <small set:html={s.small} />}
+          </a>
+        ))
+      }
+    </nav>
     <span class="visually-hidden">{photoAlt}</span>
   </div>
 </div>
-<noscript><style>.panel[data-pending] .rec { visibility: visible; } .panel .deck[data-deck] { --a: 0.58; }</style></noscript>
+<noscript><style>.panel[data-pending] .rec { visibility: visible; } .panel .deck[data-deck] { --a: 1; --drop: 100%; }</style></noscript>
 
 <style>
   .panel {
@@ -56,10 +56,14 @@ const stickers = [
     position: relative;
     margin-top: 8px;
   }
+  /* desktop: the deck (sleeve + record) on the left, the sticker sheet on the right */
   .stage {
-    --S: min(38cqw, 430px); /* the sleeve is square */
-    position: relative;
-    height: calc(var(--S) + 36px);
+    --S: min(34cqw, 400px); /* the sleeve is square */
+    display: grid;
+    grid-template-columns: calc(var(--S) * 1.8) minmax(0, 1fr);
+    gap: clamp(24px, 4cqw, 48px);
+    align-items: center;
+    padding-block: 20px 28px;
   }
 
   /* ---- the deck: sleeve interior, record, and the sleeve face ---- */
@@ -68,20 +72,57 @@ const stickers = [
     --s: var(--rest); /* 0 = record inside the sleeve, 1 = record all the way out */
     --rest: 0.775;
     --full: 1;
-    position: absolute;
-    left: 20cqw;
-    top: 18px;
+    --drop: 58%; /* how far the face slides: 58% for the peek, 100% when it is opened for the liner notes */
+    position: relative;
     width: var(--S);
     height: var(--S);
     cursor: pointer;
+  }
+  .deck.is-wide {
+    --drop: 100%;
   }
   .inner {
     position: absolute;
     inset: 0;
     z-index: 0;
     border-radius: 5px;
-    background: radial-gradient(ellipse at 50% 30%, #28282c, #121214 75%);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 26px 56px rgba(0, 0, 0, 0.55);
+    background:
+      linear-gradient(90deg, rgba(244, 80, 122, 0.9) 0 3px, transparent 3px) 7% 7% / 3px 38% no-repeat,
+      radial-gradient(ellipse at 30% 20%, #32323a, #161618 78%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 26px 56px rgba(0, 0, 0, 0.55);
+  }
+  .eq {
+    position: absolute;
+    left: 7%;
+    bottom: 7%;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 7%;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .eq i {
+    width: 5px;
+    height: 35%;
+    background: var(--pink);
+    border-radius: 1px;
+    animation: eq 0.9s ease-in-out infinite paused;
+  }
+  .eq i:nth-child(2) { animation-delay: 0.15s; }
+  .eq i:nth-child(3) { animation-delay: 0.4s; }
+  .eq i:nth-child(4) { animation-delay: 0.1s; }
+  .eq i:nth-child(5) { animation-delay: 0.3s; }
+  .deck.is-open .eq {
+    opacity: 1;
+  }
+  .deck.is-open .eq i {
+    animation-play-state: running;
+  }
+  @keyframes eq {
+    50% {
+      height: 100%;
+    }
   }
   .rec {
     all: unset;
@@ -180,11 +221,12 @@ const stickers = [
     z-index: 1;
     left: 7%;
     top: 7%;
-    width: 72%;
+    width: 70%;
     margin: 0;
+    padding-left: calc(var(--S) * 0.045);
     color: var(--fg);
-    font-size: max(15px, calc(var(--S) * 0.046));
-    line-height: 1.45;
+    font-size: max(16px, calc(var(--S) * 0.06));
+    line-height: 1.4;
     cursor: default;
   }
   .notes :global(.w) {
@@ -206,7 +248,7 @@ const stickers = [
     position: absolute;
     inset: 0;
     pointer-events: auto;
-    translate: 0 calc(var(--a) * 58%);
+    translate: 0 calc(var(--a) * var(--drop));
     border-radius: 5px;
     background-color: var(--panel);
     background-image:
@@ -270,13 +312,26 @@ const stickers = [
     filter: grayscale(1) contrast(1.05);
   }
 
-  /* ---- stickers: three each side of the sleeve ---- */
-  .stickers {
-    display: contents;
+  /* ---- the sticker sheet: a tidy grid on a glossy backing, each sticker die-cut with a white edge ---- */
+  .sheet {
+    justify-self: end;
+    width: 100%;
+    max-width: 440px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.8cqw, 18px);
+    justify-items: center;
+    align-items: center;
+    padding: clamp(16px, 2.2cqw, 26px);
+    border-radius: 14px;
+    background:
+      linear-gradient(120deg, rgba(255, 255, 255, 0.55) 0%, transparent 34%),
+      linear-gradient(135deg, #f7f2ea, #ebe3d5);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 22px 48px rgba(0, 0, 0, 0.5);
+    rotate: 1.2deg;
   }
   .sticker {
-    position: absolute;
-    z-index: 4;
+    position: relative;
     display: grid;
     gap: 4px;
     padding: 12px 16px;
@@ -289,18 +344,36 @@ const stickers = [
     text-transform: uppercase;
     line-height: 0.95;
     letter-spacing: -0.01em;
-    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    box-shadow: 0 0 0 3px #fff, 0 4px 9px rgba(40, 25, 5, 0.3);
     transform: rotate(var(--r, 0deg));
-    transition: transform 0.2s ease;
-    font-size: clamp(13px, 1.95cqw, 22px);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    font-size: clamp(14px, 1.75cqw, 20px);
   }
   .sticker:hover,
   .sticker:focus-visible {
-    transform: rotate(0deg) scale(1.06);
+    transform: rotate(0deg) translateY(-3px) scale(1.07);
+    box-shadow: 0 0 0 3px #fff, 0 10px 18px rgba(40, 25, 5, 0.35);
   }
   .sticker:focus-visible {
-    outline: 2px solid var(--fg);
-    outline-offset: 3px;
+    outline: 2px solid var(--ink);
+    outline-offset: 5px;
+  }
+  /* a corner peels up on hover */
+  .sticker:not(.st-a):not(.st-f)::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 0;
+    height: 0;
+    border-radius: 0 0 12px 0;
+    background: linear-gradient(135deg, #fff 50%, rgba(40, 25, 5, 0.22) 50%);
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+  .sticker:not(.st-a):not(.st-f):hover::after,
+  .sticker:not(.st-a):not(.st-f):focus-visible::after {
+    width: 18px;
+    height: 18px;
   }
   .sticker small {
     font-family: var(--font-mono);
@@ -309,51 +382,55 @@ const stickers = [
     letter-spacing: 0.06em;
     line-height: 1.25;
   }
-  .st-a { --r: -8deg; left: 2.5cqw; top: 5%; width: clamp(104px, 12.5cqw, 150px); aspect-ratio: 1; border-radius: 50%; place-content: center; text-align: center; font-size: clamp(14px, 1.7cqw, 19px); }
-  .st-b { --r: -7deg; left: 0.5cqw; top: 47%; }
-  .st-c { --r: 6deg; left: 8cqw; top: 74%; }
-  .st-d { --r: -5deg; right: 3.5cqw; top: 8%; }
-  .st-e { --r: -10deg; right: 0.5cqw; top: 40%; }
-  .st-f { --r: 10deg; right: 9cqw; top: 64%; width: clamp(100px, 11.8cqw, 132px); aspect-ratio: 1; border-radius: 50%; place-content: center; text-align: center; font-size: clamp(13px, 1.45cqw, 16px); }
+  .st-a { --r: -5deg; width: clamp(104px, 12.5cqw, 140px); aspect-ratio: 1; border-radius: 50%; place-content: center; text-align: center; padding: 6px; font-size: clamp(14px, 1.6cqw, 18px); }
+  .st-b { --r: 3deg; }
+  .st-c { --r: -3deg; }
+  .st-d { --r: 4deg; }
+  .st-e { --r: -4deg; }
+  .st-f { --r: 6deg; width: clamp(96px, 11.5cqw, 128px); aspect-ratio: 1; border-radius: 50%; place-content: center; text-align: center; padding: 6px; font-size: clamp(13px, 1.45cqw, 16px); }
 
-  /* ---- phones: stickers in rows, the record slides out below the sleeve ---- */
+  /* ---- phones: the sleeve on top with the record sliding out below it, the sticker sheet underneath ---- */
   @container (max-width: 860px) {
     .stage {
       --S: min(78cqw, 320px);
-      height: auto;
-      display: grid;
-      gap: 18px;
-      padding-bottom: calc(var(--S) * 0.47);
-    }
-    .stickers {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .sticker {
-      position: static;
-      width: auto !important;
-      aspect-ratio: auto !important;
-      border-radius: 12px !important;
-      font-size: 16px !important;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+      padding-block: 14px 8px;
     }
     .deck {
       --rest: 0.56;
       --full: 0.72;
-      position: relative;
-      left: auto;
-      top: auto;
       justify-self: center;
+      margin-bottom: calc(var(--S) * 0.47);
     }
     .rec {
       left: 3.5%;
       top: calc(50% + var(--s) * 80% - 46.5%);
       translate: none;
     }
+    .notes {
+      width: 82%;
+      font-size: max(16px, calc(var(--S) * 0.054));
+    }
+    .sheet {
+      justify-self: stretch;
+      max-width: none;
+    }
+    .sticker {
+      font-size: 15px;
+    }
+    .st-a {
+      width: 100px;
+      font-size: 14px;
+    }
+    .st-f {
+      width: 96px;
+      font-size: 13px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .vinyl {
+    .vinyl,
+    .eq i {
       animation: none;
     }
     .sticker {
@@ -419,7 +496,7 @@ const stickers = [
     });
     const openNotes = () => {
       cancel(); state = 'busy';
-      deck.classList.add('is-open'); rec.setAttribute('aria-expanded', 'true');
+      deck.classList.add('is-open', 'is-wide'); rec.setAttribute('aria-expanded', 'true');
       go(1, full);
       words.forEach((w, i) => (reduceQ.matches ? w.classList.add('on') : later(() => w.classList.add('on'), 500 + i * 115)));
       later(() => { state = 'open'; }, 600);
@@ -429,7 +506,7 @@ const stickers = [
       words.forEach((w) => w.classList.remove('on'));
       deck.classList.remove('is-open'); rec.setAttribute('aria-expanded', 'false');
       go(0, rest);
-      later(() => { state = 'rest'; }, 700);
+      later(() => { deck.classList.remove('is-wide'); state = 'rest'; }, 900);
     };
 
     cfg();
