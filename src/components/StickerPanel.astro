@@ -17,6 +17,8 @@ const stickers = [
 ---
 
 <div class="panel">
+  <span class="disc" aria-hidden="true"></span>
+  <span class="barcode" aria-hidden="true"></span>
   <nav class="stickers" aria-label="Sections">
     {
       stickers.map((s) => (
@@ -41,17 +43,63 @@ const stickers = [
 </div>
 
 <style>
+  /* The panel is drawn as a record sleeve: square corners, a darker spine edge, worn paper edges and a printed-paper
+     grain. The big record behind the photo and the barcode are decoration only (no text, hidden from screen readers). */
   .panel {
     position: relative;
     min-height: 440px;
-    border-radius: 0 999px 999px 0;
+    border-radius: 5px;
     background-color: var(--panel);
     background-image:
+      linear-gradient(90deg, rgba(60, 40, 15, 0.2), rgba(60, 40, 15, 0.06) 7px, transparent 16px),
       linear-gradient(var(--panel-grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--panel-grid) 1px, transparent 1px);
-    background-size: 44px 44px;
+    background-size: auto, 44px 44px, 44px 44px;
     overflow: hidden;
     color: var(--ink);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      inset 0 0 46px rgba(120, 92, 55, 0.2),
+      0 0 0 1px rgba(255, 255, 255, 0.07),
+      0 26px 56px rgba(0, 0, 0, 0.55);
+  }
+  /* printed-paper grain over everything, never in the way of taps */
+  .panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    opacity: 0.55;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+  /* the record: a big pink label with groove rings, sitting behind the person like the art on an album cover */
+  .disc {
+    position: absolute;
+    left: 50%;
+    top: 29%;
+    width: min(640px, 150%);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, transparent 0 21.2%, rgba(17, 17, 18, 0.35) 21.2% 21.8%, transparent 21.8%),
+      radial-gradient(circle, var(--pink) 0 21.2%, transparent 21.5%),
+      repeating-radial-gradient(circle, transparent 0 6px, rgba(17, 17, 18, 0.075) 6px 7px);
+    box-shadow: 0 0 0 1.5px rgba(17, 17, 18, 0.22), 0 0 0 7px rgba(17, 17, 18, 0.035);
+  }
+  .barcode {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    z-index: 1;
+    width: 56px;
+    height: 26px;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 13px);
+    opacity: 0.85;
   }
 
   .photo,
@@ -157,12 +205,16 @@ const stickers = [
   @media (max-width: 760px) {
     .panel {
       min-height: 0;
-      border-radius: 0 72px 72px 0;
-      padding: 20px 48px 0 16px;
+      padding: 20px 16px 0 22px;
+    }
+    .disc {
+      top: calc(100% - 226px);
+      width: 400px;
     }
     .stickers {
       display: flex;
       flex-wrap: wrap;
+      align-items: flex-start;
       gap: 12px;
     }
     .sticker {
