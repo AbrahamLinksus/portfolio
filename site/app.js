@@ -315,9 +315,12 @@ const sleeve = $("#sleeve");
 const disc = $("#disc");
 const reveal = $("#reveal");
 const notes = $("#notes");
+// unless motion is reduced, sections stack, and the first one slides up over the About screen
+if (!calm) document.documentElement.classList.add("stacking");
+const overlap = () => (calm ? 0 : stage.clientHeight);
 // how much of the About card does not fit on the screen; the page gets that much extra scroll
 let spill = 0;
-const trackEnd = () => track.offsetHeight - window.innerHeight - spill;
+const trackEnd = () => track.offsetHeight - window.innerHeight - spill - overlap();
 function fitAbout() {
   const box = getComputedStyle(reveal);
   const need = notes.offsetHeight + parseFloat(box.paddingTop) + parseFloat(box.paddingBottom);
@@ -427,12 +430,21 @@ function dressHeader() {
 window.addEventListener("scroll", dressHeader, { passive: true });
 dressHeader();
 
+// a stacked section may be held in place, so measure where it sits in the page itself
+function sectionTop(el) {
+  const root = document.documentElement;
+  root.classList.add("measuring");
+  const y = el.getBoundingClientRect().top + window.scrollY;
+  root.classList.remove("measuring");
+  return y;
+}
+
 function goTo(id) {
   const behavior = calm ? "auto" : "smooth";
   // "About" is the final frame of the opening animation
   if (id === "about") window.scrollTo({ top: trackEnd(), behavior });
   else if (id === "top") window.scrollTo({ top: 0, behavior });
-  else $("#" + id).scrollIntoView({ behavior });
+  else window.scrollTo({ top: sectionTop($("#" + id)), behavior });
 }
 $$('a[href^="#"]').forEach((a) =>
   a.addEventListener("click", (e) => {
@@ -451,5 +463,5 @@ window.addEventListener("load", () => {
     window.scrollTo({ top: trackEnd(), behavior: "instant" });
     render((shown = 1), 0); // show the finished frame at once
   }
-  else if (id && document.getElementById(id)) document.getElementById(id).scrollIntoView({ behavior: "instant" });
+  else if (id && document.getElementById(id)) window.scrollTo({ top: sectionTop(document.getElementById(id)), behavior: "instant" });
 });

@@ -61,7 +61,23 @@
     card.querySelectorAll(".thumbs button").forEach((b) => b.setAttribute("aria-pressed", b === picked));
   });
 
+  // before its first play the record can sit off to the left, rolling in with the scroll
+  let landed = calm;
+  function roll(p) {
+    const away = Math.min(0, p - 1);
+    [disc, label].forEach((el) => {
+      el.style.translate = away ? `${away * 110}vw 0` : "";
+      el.style.transform = away ? `rotate(${away * 360}deg)` : "";
+    });
+  }
+  window.offdutyRoll = (p) => {
+    if (landed) return;
+    roll(p);
+    if (p >= 1) goTo(0); // the needle drops and the first section plays
+  };
+
   function playing(i) {
+    if (!landed) { landed = true; roll(1); }
     section.classList.add("spun"); // reveals the details card
     if (i === current) return;
     current = i;

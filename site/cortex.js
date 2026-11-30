@@ -111,6 +111,11 @@
   const cam = { ...HOME }, vel = { yaw: 0, pitch: 0 };
   let aim = null, spin = !calm, signals = !calm, memories = true, dragging = false;
   let pulses = [], placed = [];
+  let gather = 1; // 0: neurons scattered across the box, 1: in their places
+  const chance = (p, n) => {
+    const v = Math.sin(p[0] * 127.1 + p[1] * 311.7 + p[2] * 74.7 + n) * 43758.5453;
+    return v - Math.floor(v);
+  };
 
   const view = (p) => {
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
@@ -119,7 +124,12 @@
     const y = p[1] * cp - z * sp;
     z = p[1] * sp + z * cp;
     const scale = Math.min(W * (W < 560 ? 0.37 : 0.33), H * 0.42), f = 4.4 / (4.4 + z);
-    return { x: W / 2 + x * scale * f, y: H / 2 + 6 - y * scale * f, f, z };
+    const q = { x: W / 2 + x * scale * f, y: H / 2 + 6 - y * scale * f, f, z };
+    if (gather < 1) {
+      q.x = chance(p, 1) * W * (1 - gather) + q.x * gather;
+      q.y = chance(p, 2) * H * (1 - gather) + q.y * gather;
+    }
+    return q;
   };
   const bend = (a, b) => [(a[0] + b[0]) * 0.32, (a[1] + b[1]) * 0.42 + 0.08, (a[2] + b[2]) * 0.32];
   const along = (a, c, b, t) => [0, 1, 2].map((i) => (1 - t) * (1 - t) * a[i] + 2 * (1 - t) * t * c[i] + t * t * b[i]);
@@ -222,6 +232,7 @@
     regs.sort((a, b) => b.q.z - a.q.z).forEach(({ r, q }) => {
       const size = Math.max(0.88, Math.min(1.08, q.f));
       ctx.globalAlpha = regionLit(r.k) ? Math.max(0.45, Math.min(1, (q.f - 0.72) * 2.6)) : 0.2;
+      ctx.globalAlpha *= gather * gather; // names appear as the neurons arrive
       ctx.font = `400 ${Math.round((W < 560 ? 12 : 17) * size)}px Anton, Impact, sans-serif`;
       ctx.lineWidth = 5; ctx.strokeStyle = "rgba(244,238,227,.94)";
       const label = r.name.toUpperCase(), width = ctx.measureText(label).width;
@@ -266,6 +277,11 @@
     draw();
     if (visible) wake();
   }
+  window.cortexGather = (value) => {
+    if (value === gather) return;
+    gather = value;
+    draw();
+  };
   new ResizeObserver(() => {
     const box = canvas.getBoundingClientRect(), ratio = Math.min(2, window.devicePixelRatio || 1);
     W = box.width; H = box.height;
