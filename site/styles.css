@@ -67,7 +67,9 @@ body::after {
 
 /* a frosted bar that appears behind the buttons once the page has scrolled past the opening */
 .top::before { content: ""; position: absolute; z-index: -1; inset: -8px -10px; border: 2px solid var(--ink); border-radius: 999px; background: rgba(255, 250, 242, .68); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: 0 6px 0 rgba(31, 22, 18, .22); opacity: 0; transform: scale(.97, .8); transition: opacity 0.53s, transform 0.79s var(--spring); }
-.top.scrolled::before { opacity: 1; transform: none; pointer-events: auto; }
+.top.shown::before { opacity: 1; transform: none; pointer-events: auto; }
+.top { opacity: 0; visibility: hidden; translate: 0 -140%; transition: opacity .7s, translate .7s cubic-bezier(.2, .8, .2, 1), visibility 0s .7s; }
+.top.shown { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .7s, translate .7s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
 
 .menu-button { align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; font: 700 13px var(--body); color: var(--ink); text-transform: uppercase; letter-spacing: .02em; background: var(--card); border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
 .burger { display: grid; gap: 3px; width: 18px; }
@@ -196,7 +198,7 @@ dialog.sitemenu[open] { display: flex; flex-direction: column; gap: 12px; }
 .sticker[data-sticker="star"] svg { animation-delay: -4.55s; }
 @keyframes bob { 50% { transform: translateY(-10px) rotate(7deg); } }
 
-.reveal { position: absolute; inset: 0; z-index: 8; background: var(--orange); display: flex; flex-direction: column; align-items: center; padding: 76px var(--gap) 20px; visibility: hidden; }
+.reveal { position: absolute; inset: 0; z-index: 8; background: var(--orange); display: flex; flex-direction: column; align-items: center; padding: 20px var(--gap); visibility: hidden; }
 .notes { flex: none; margin-block: auto; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 44px); align-items: center; max-width: 1100px; width: 100%; background: var(--card); border: 3px solid var(--ink); border-radius: var(--r); padding: clamp(18px, 3vw, 40px); box-shadow: 0 10px 0 var(--ink); }
 .notes figure { aspect-ratio: 4 / 3; border: 3px solid var(--ink); border-radius: calc(var(--r) - 12px); overflow: hidden; rotate: -2deg; }
 .notes img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -454,10 +456,7 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
 /* ---------- phones ---------- */
 @media (max-width: 760px) {
   .track { --track: 370vh; }
-  .top { transition: translate 0.61s; }
-  .top.away:not(:has(:focus-visible)) { translate: 0 190%; }
 
-  .reveal { padding-top: 72px; }
   .notes { padding: 16px; }
   .notes figure { height: min(21svh, 240px); }
   .notes h2 { font-size: 40px; margin-bottom: 4px; }
@@ -514,18 +513,18 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
   .offduty .heading { margin-bottom: 10px; }
   .turntable { gap: 12px; }
   .deck-side { position: relative; gap: 8px; }
-  .platter { width: min(86%, 38svh); }
+  .platter { width: min(86%, 28svh); }
   .offduty.spun .spin-nav { position: absolute; inset: auto 0 0; justify-content: space-between; pointer-events: none; }
   .offduty.spun .spin-nav button { pointer-events: auto; }
   .offduty.spun .spin-nav .hand { display: none; }
   .liner { display: none; min-height: 0; padding: 12px; gap: 6px; }
   .offduty.spun .liner { display: grid; }
-  .liner figure { display: grid; gap: 8px; width: 100%; aspect-ratio: auto; border: 0; border-radius: 0; overflow: visible; background: none; }
+  .liner figure { display: grid; gap: 8px; width: min(100%, 32svh); justify-self: center; aspect-ratio: auto; border: 0; border-radius: 0; overflow: visible; background: none; }
   .liner figure > img { height: auto; aspect-ratio: 4 / 3; border: 2px solid var(--ink); border-radius: 18px; }
   .thumbs { position: static; }
   .liner h3 { font-size: 30px; }
   .liner p { font-size: 15px; line-height: 1.45; }
-  .thumbs button { width: 56px; border-radius: 10px; }
+  .thumbs button { width: 48px; border-radius: 10px; }
   .liner .tag { display: none; }
   .spin-label { left: 33%; top: 33%; width: 34%; height: 34%; }
   .spin-label strong { font-size: 12px; }
@@ -545,17 +544,15 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
   .panel.offduty { padding-block: 52px 14px; }
   .offduty .kicker { display: none; }
   .offduty .heading { margin-bottom: 8px; }
-  .platter { width: min(80%, 34svh); }
+  .platter { width: min(80%, 28svh); }
   .liner h3 { font-size: 26px; }
   .liner p { font-size: 14px; }
 }
 
 /* phones and tablets: the bar sits at the bottom, within reach of a thumb */
 @media (max-width: 1000px) {
-  .top { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); transition: translate 0.61s; }
-  .top::before { opacity: 1; transform: none; pointer-events: auto; }
+  .top { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); translate: 0 140%; }
   .bento { padding-bottom: 80px; } /* room under the footer */
-  .reveal { padding-bottom: 86px; }
   /* out of the way while typing */
   body:has(#form :is(input:not([type="radio"]), textarea):focus) .top { translate: 0 190%; }
 }
@@ -566,7 +563,6 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
 }
 /* no buttons at the top of phones any more, so sections can start higher */
 @media (max-width: 760px) {
-  .reveal { padding-top: 16px; }
   .panel { padding-top: 36px; }
   .panel.offduty { padding-top: 30px; }
 }

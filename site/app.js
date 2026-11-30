@@ -422,23 +422,11 @@ $("#menuClose").addEventListener("click", closeMenu);
 // a wider window shows the buttons in the bar again
 window.matchMedia("(min-width: 1001px)").addEventListener("change", closeMenu);
 
-// past the opening the bar gets a background; on phones it also steps aside while reading downwards
+// no navbar on the opening or the About screen; it arrives once the page moves past them
 const header = $(".top");
-let lastY = window.scrollY;
-function dressHeader() {
-  const y = window.scrollY;
-  const past = y > trackEnd() + 8;
-  header.classList.toggle("scrolled", past);
-  if (y + window.innerHeight >= document.documentElement.scrollHeight - 4) {
-    header.classList.remove("away");
-    lastY = y;
-    return;
-  }
-  if (Math.abs(y - lastY) < 8) return;
-  header.classList.toggle("away", y > lastY && past);
-  lastY = y;
-}
+const dressHeader = () => header.classList.toggle("shown", window.scrollY > trackEnd() + spill + 40);
 window.addEventListener("scroll", dressHeader, { passive: true });
+window.addEventListener("resize", dressHeader);
 dressHeader();
 
 // an unhurried scroll to a place on the page; touching or scrolling takes over straight away
