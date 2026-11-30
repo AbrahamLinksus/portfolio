@@ -415,6 +415,11 @@ function dressHeader() {
   const y = window.scrollY;
   const past = y > trackEnd() + 8;
   header.classList.toggle("scrolled", past);
+  if (y + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+    header.classList.remove("away");
+    lastY = y;
+    return;
+  }
   if (Math.abs(y - lastY) < 8) return;
   header.classList.toggle("away", y > lastY && past);
   lastY = y;

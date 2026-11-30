@@ -412,7 +412,7 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
 @media (max-width: 760px) {
   .track { --track: 300vh; }
   .top { transition: translate .35s; }
-  .top.away:not(:has(:focus-visible)) { translate: 0 -190%; }
+  .top.away:not(:has(:focus-visible)) { translate: 0 190%; }
 
   .reveal { padding-top: 72px; }
   .notes { padding: 16px; }
@@ -505,6 +505,33 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
   .platter { width: min(80%, 34svh); }
   .liner h3 { font-size: 26px; }
   .liner p { font-size: 14px; }
+}
+
+/* phones and tablets: the bar sits at the bottom, within reach of a thumb */
+@media (max-width: 1000px) {
+  .top { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); transition: translate .35s; }
+  .top::before { opacity: 1; transform: none; pointer-events: auto; }
+  .bento { padding-bottom: 80px; } /* room under the footer */
+  .reveal { padding-bottom: 86px; }
+  /* out of the way while typing */
+  body:has(#form :is(input:not([type="radio"]), textarea):focus) .top { translate: 0 190%; }
+  /* the full-page menu keeps Close where Menu was */
+  dialog.sitemenu { padding: 8px 8px 0; }
+  .sitemenu-bar { order: 1; padding-block: 12px max(18px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 1000px) and (max-aspect-ratio: 1/1) {
+  .hero { top: 36px; }
+  .sticker[data-sticker="note"] { top: 4%; }
+  .sticker[data-sticker="phones"] { top: 13%; }
+}
+/* no buttons at the top of phones any more, so sections can start higher */
+@media (max-width: 760px) {
+  .reveal { padding-top: 16px; }
+  .panel { padding-top: 36px; }
+  .panel.offduty { padding-top: 30px; }
+}
+@media (max-width: 760px) and (max-height: 520px) {
+  .sitemenu-bar { padding-block: 8px 10px; }
 }
 
 /* project notes fill the whole phone screen instead of floating as a card */
