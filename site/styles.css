@@ -245,7 +245,6 @@ body::after {
 .turntable { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(20px, 4vw, 60px); align-items: center; }
 .deck-side { display: grid; gap: 16px; justify-items: center; transition: translate .7s var(--spring); translate: calc(41% + 12px) 0; }
 .offduty.spun .deck-side { translate: 0 0; }
-.liner figure { max-height: calc(100svh - 380px); min-height: 200px; }
 .platter { position: relative; width: min(100%, 580px, max(320px, 100svh - 320px)); aspect-ratio: 1; }
 .platter::after { content: ""; position: absolute; inset: 1%; border-radius: 50%; pointer-events: none; background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.13) 13%, transparent 19% 56%, rgba(255,255,255,.1) 63%, transparent 70%); }
 #spinner { width: 100%; height: 100%; border-radius: 50%; cursor: grab; touch-action: pan-y; user-select: none; box-shadow: 0 20px 44px rgba(31,22,18,.32); }
@@ -269,7 +268,7 @@ body::after {
 .spin-nav .hand { font-size: 26px; color: var(--orange); }
 .liner { display: grid; gap: 12px; justify-items: start; padding: clamp(14px, 1.8vw, 24px); opacity: 0; visibility: hidden; translate: 40px 0; transition: opacity .4s, translate .5s var(--spring), visibility 0s .4s; }
 .offduty.spun .liner { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .4s .15s, translate .5s var(--spring) .15s; }
-.liner figure { width: 100%; aspect-ratio: 4 / 3; border: 2px solid var(--ink); border-radius: calc(var(--r) - 12px); overflow: hidden; background: var(--bg); }
+.liner figure { width: min(100%, max(280px, (100svh - 470px) * 4 / 3)); justify-self: center; aspect-ratio: 4 / 3; border: 2px solid var(--ink); border-radius: calc(var(--r) - 12px); overflow: hidden; background: var(--bg); }
 .liner figure { position: relative; }
 .liner img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .thumbs { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 8px; }
@@ -437,7 +436,7 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
   .job .when { padding-bottom: 6px; }
   .certs { padding: 20px; }
 
-  /* off duty: record and card share one screen */
+  /* off duty */
   .panel.offduty { padding: 64px 14px 20px; }
   .offduty .heading { margin-bottom: 10px; }
   .turntable { gap: 12px; }
@@ -448,7 +447,9 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
   .offduty.spun .spin-nav .hand { display: none; }
   .liner { display: none; min-height: 0; padding: 12px; gap: 6px; }
   .offduty.spun .liner { display: grid; }
-  .liner figure { height: min(24svh, 220px); aspect-ratio: auto; min-height: 0; max-height: none; }
+  .liner figure { display: grid; gap: 8px; width: 100%; aspect-ratio: auto; border: 0; border-radius: 0; overflow: visible; background: none; }
+  .liner figure > img { height: auto; aspect-ratio: 4 / 3; border: 2px solid var(--ink); border-radius: 18px; }
+  .thumbs { position: static; }
   .liner h3 { font-size: 30px; }
   .liner p { font-size: 15px; line-height: 1.45; }
   .thumbs button { width: 56px; border-radius: 10px; }
@@ -472,7 +473,6 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
   .offduty .kicker { display: none; }
   .offduty .heading { margin-bottom: 8px; }
   .platter { width: min(80%, 34svh); }
-  .liner figure { height: 20svh; }
   .liner h3 { font-size: 26px; }
   .liner p { font-size: 14px; }
 }
