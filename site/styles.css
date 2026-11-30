@@ -78,9 +78,9 @@ body::after {
 }
 
 /* ---------- opening stage ---------- */
-.track { position: relative; height: 380vh; }
+.track { position: relative; height: calc(var(--track, 380vh) + var(--spill, 0px)); }
 .stage {
-  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden;
   border-radius: 0 0 var(--r) var(--r);
   background-color: var(--paper);
   background-image: linear-gradient(rgba(31,22,18,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(31,22,18,.06) 1px, transparent 1px);
@@ -119,8 +119,8 @@ body::after {
 .sticker[data-sticker="star"] svg { animation-delay: -2.6s; }
 @keyframes bob { 50% { transform: translateY(-10px) rotate(7deg); } }
 
-.reveal { position: absolute; inset: 0; z-index: 8; background: var(--orange); display: grid; place-items: center; padding: 76px var(--gap) var(--gap); visibility: hidden; }
-.notes { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 44px); align-items: center; max-width: 1100px; width: 100%; background: var(--card); border: 3px solid var(--ink); border-radius: var(--r); padding: clamp(18px, 3vw, 40px); box-shadow: 0 10px 0 var(--ink); }
+.reveal { position: absolute; inset: 0; z-index: 8; background: var(--orange); display: flex; flex-direction: column; align-items: center; padding: 76px var(--gap) 20px; visibility: hidden; }
+.notes { flex: none; margin-block: auto; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 44px); align-items: center; max-width: 1100px; width: 100%; background: var(--card); border: 3px solid var(--ink); border-radius: var(--r); padding: clamp(18px, 3vw, 40px); box-shadow: 0 10px 0 var(--ink); }
 .notes figure { aspect-ratio: 4 / 3; border: 3px solid var(--ink); border-radius: calc(var(--r) - 12px); overflow: hidden; rotate: -2deg; }
 .notes img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .notes .hand { font-size: clamp(24px, 2.6vw, 34px); color: var(--orange); rotate: -3deg; }
@@ -131,7 +131,7 @@ body::after {
 .notes li { background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: 7px 15px; font-weight: 700; font-size: 13px; }
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .notes { grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 620px; max-height: 100%; overflow: auto; }
+  .notes { grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 620px; }
   .notes figure { aspect-ratio: auto; height: min(22svh, 300px); }
   .notes img { object-position: 50% 20%; }
 }
@@ -355,7 +355,7 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
   .side-column { display: contents; }
   .tracklist { order: 1; }
   .cortex { order: 2; position: static; height: min(640px, 82svh); }
-  .playing { order: 3; max-height: 420px; }
+  .playing { order: 3; max-height: none; overflow: visible; }
   .poster:first-child { grid-row: auto; }
   .deck-side, .offduty.spun .deck-side { translate: 0 0; }
   .liner { min-height: 380px; translate: 0 24px; }
@@ -375,10 +375,115 @@ blockquote { background: var(--pink); border-radius: 24px; padding: 18px 22px; f
 @media (max-width: 600px) {
   .signoff, .row { grid-template-columns: minmax(0, 1fr); }
   .socials a { min-height: 110px; }
-  .chain ol { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 0 12px; }
-  .chain li { scroll-snap-align: start; }
-  .tracklist button { padding: 13px 18px; }
   .certs li { flex-direction: column; gap: 2px; }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 760px) {
+  .track { --track: 300vh; }
+  .top { transition: translate .35s; }
+  .top.away:not(:focus-within) { translate: 0 -160%; }
+  .top nav#menu { background: var(--card); border: 2px solid var(--ink); border-radius: 32px; padding: 8px; box-shadow: 0 8px 0 var(--ink); }
+
+  .reveal { padding-top: 72px; }
+  .notes { padding: 16px; }
+  .notes figure { height: min(21svh, 240px); }
+  .notes h2 { font-size: 40px; margin-bottom: 4px; }
+  .notes .hand { font-size: 22px; }
+  #aboutText { font-size: 14px; line-height: 1.5; gap: 8px; }
+  .notes ul { margin-top: 12px; }
+
+  .panel { padding: 68px 14px 32px; }
+  .heading { margin-bottom: 20px; }
+  .panel h2 { font-size: clamp(40px, 12.5vw, 60px); }
+  .lede { font-size: 15px; }
+
+  /* roles */
+  .poster { padding: 16px; gap: 8px; border-radius: 26px; }
+  .poster .role, .poster:first-child .role { font-size: clamp(30px, 9vw, 44px); margin-bottom: 8px; }
+  .poster .tag { font-size: 10px; }
+  .thumb-art, .poster:first-child .thumb-art { width: 76px; border-radius: 20px; }
+  .poster .figure { font-size: 48px; }
+  .poster:first-child .figure { font-size: 64px; }
+  .poster .proof { font-size: 14.5px; }
+
+  /* crate */
+  .filters { gap: 6px; margin-top: 14px; }
+  .filters .pill { min-height: 40px; padding: 8px 14px; font-size: 12px; }
+  .flipper { padding-top: 76px; }
+  .stack-nav { margin-top: 16px; }
+  #picks button { font-size: 10.5px; padding: 8px 10px; }
+  .chain { margin-top: 36px; }
+  .chain ol { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .chain button { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-content: start; gap: 6px 10px; padding: 16px; border-radius: 24px; }
+  .chain .num { grid-row: 1 / span 3; font-size: 28px; }
+  .chain strong { font-size: 21px; }
+
+  /* skills: tracks as chips so the map is right below them */
+  .skills { padding-inline: 10px; }
+  .tracklist { padding: 16px; }
+  .tracklist h2 { font-size: 38px; margin-bottom: 12px; }
+  .tracklist ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tracklist li { display: grid; }
+  .tracklist li:first-child { grid-column: 1 / -1; }
+  .tracklist button { justify-content: center; text-align: center; min-height: 42px; padding: 6px 10px; font-size: 12.5px; line-height: 1.2; }
+  .tracklist button span + span { display: none; }
+  .cortex { height: clamp(430px, 70svh, 560px); padding: 10px; }
+  .cortex-row .pill { min-height: 34px; padding: 5px 10px; font-size: 10.5px; }
+  .playing { padding: 18px; }
+
+  /* experience */
+  .job { padding: 20px; gap: 8px; }
+  .job .when { padding-bottom: 6px; }
+  .certs { padding: 20px; }
+
+  /* off duty: record and card share one screen */
+  .panel.offduty { padding: 64px 14px 20px; }
+  .offduty .heading { margin-bottom: 10px; }
+  .turntable { gap: 12px; }
+  .deck-side { position: relative; gap: 8px; }
+  .platter { width: min(86%, 38svh); }
+  .offduty.spun .spin-nav { position: absolute; inset: auto 0 0; justify-content: space-between; pointer-events: none; }
+  .offduty.spun .spin-nav button { pointer-events: auto; }
+  .offduty.spun .spin-nav .hand { display: none; }
+  .liner { display: none; min-height: 0; padding: 12px; gap: 6px; }
+  .offduty.spun .liner { display: grid; }
+  .liner figure { height: min(24svh, 220px); aspect-ratio: auto; min-height: 0; max-height: none; }
+  .liner h3 { font-size: 30px; }
+  .liner p { font-size: 15px; line-height: 1.45; }
+  .thumbs button { width: 56px; border-radius: 10px; }
+  .liner .tag { display: none; }
+  .spin-label { left: 33%; top: 33%; width: 34%; height: 34%; }
+  .spin-label strong { font-size: 12px; }
+  .spin-label span { font-size: 12px; }
+
+  /* contact */
+  fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .chip span { display: block; text-align: center; font-size: 13px; padding: 10px 4px; }
+  #form { padding: 16px; gap: 14px; }
+  .send .pill { width: 100%; }
+  .signoff nav { flex-direction: row; flex-wrap: wrap; gap: 0 20px; }
+  .signoff nav a { padding-block: 8px; }
+}
+
+/* short phones */
+@media (max-width: 760px) and (max-height: 720px) {
+  .panel.offduty { padding-block: 52px 14px; }
+  .offduty .kicker { display: none; }
+  .offduty .heading { margin-bottom: 8px; }
+  .platter { width: min(80%, 34svh); }
+  .liner figure { height: 20svh; }
+  .liner h3 { font-size: 26px; }
+  .liner p { font-size: 14px; }
+}
+
+/* project notes fill the whole phone screen instead of floating as a card */
+@media (max-width: 600px) {
+  dialog { width: 100%; max-width: 100%; height: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; scrollbar-width: none; }
+  dialog::-webkit-scrollbar { display: none; }
+  .sheet .close { position: fixed; z-index: 5; box-shadow: 0 3px 0 var(--ink); }
+  .sheet header { padding: 22px 18px; }
+  .sheet .body { padding: 20px 18px 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

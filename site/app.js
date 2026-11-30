@@ -315,7 +315,18 @@ const sleeve = $("#sleeve");
 const disc = $("#disc");
 const reveal = $("#reveal");
 const notes = $("#notes");
-const trackEnd = () => track.offsetHeight - window.innerHeight;
+// how much of the About card does not fit on the screen; the page gets that much extra scroll
+let spill = 0;
+const trackEnd = () => track.offsetHeight - window.innerHeight - spill;
+function fitAbout() {
+  const box = getComputedStyle(reveal);
+  const need = notes.offsetHeight + parseFloat(box.paddingTop) + parseFloat(box.paddingBottom);
+  spill = Math.max(0, Math.ceil(need - stage.clientHeight));
+  track.style.setProperty("--spill", spill + "px");
+}
+new ResizeObserver(fitAbout).observe(notes);
+new ResizeObserver(fitAbout).observe(stage);
+fitAbout();
 let shown = clamp(window.scrollY / trackEnd());
 let last = performance.now();
 let angle = 0;
@@ -366,7 +377,8 @@ function render(p, dt) {
   reveal.style.clipPath = t5 < 1 ? `circle(${lerp(labelR, Math.hypot(vw, vh) / 2 + 2, t5)}px at 50% 50%)` : "none";
   reveal.style.opacity = clamp(t5 * 5);
   notes.style.opacity = t6;
-  notes.style.translate = `0 ${40 * (1 - t6)}px`;
+  const pan = clamp(window.scrollY - trackEnd(), 0, spill);
+  notes.style.translate = `0 ${40 * (1 - t6) - pan}px`;
 
   $$(".sticker").forEach((s) => (s.style.opacity = 1 - (portrait ? t1 : t3)));
 }
@@ -394,6 +406,18 @@ function setMenu(open) {
   toggle.textContent = open ? "×" : "+";
 }
 toggle.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+document.addEventListener("pointerdown", (e) => !e.target.closest(".top") && setMenu(false));
+
+// the buttons step aside while reading downwards (styled for phones only)
+const header = $(".top");
+let lastY = window.scrollY;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  if (Math.abs(y - lastY) < 8) return;
+  header.classList.toggle("away", y > lastY && y > trackEnd() + 8);
+  setMenu(false);
+  lastY = y;
+}, { passive: true });
 document.addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
 
 function goTo(id) {
