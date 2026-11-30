@@ -260,7 +260,7 @@ $("#certs").innerHTML = C.certifications
 
 // contact and footer
 $("#socials").innerHTML = C.socials
-  .map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} ↗</a>`)
+  .map((s, i) => `<a class="flip" style="--accent:${["#ffd23f", "#4a9bff"][i % 2]}" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="face front">${esc(s.label)} ↗</span><span class="face back" aria-hidden="true">${esc(s.label)} ↗</span></a>`)
   .join("");
 $("#now").textContent = new Date().getFullYear();
 
