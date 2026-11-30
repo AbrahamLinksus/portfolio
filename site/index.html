@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jake Roberts · Portfolio</title>
+  <meta name="description" content="Jake Roberts: Computer Science student at SRM IST (class of 2027) building software, AI and data tools.">
+  <meta name="theme-color" content="#ff5a1f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%231f1612'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23ff5a1f'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%23f4eee3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#top" aria-label="Back to top"></a>
+    <nav id="menu" aria-label="Sections">
+      <a class="flip" style="--accent:#ff5a1f" href="#about">About</a>
+      <a class="flip" style="--accent:#4a9bff" href="#projects">Projects</a>
+      <a class="flip" style="--accent:#4fd39a" href="#skills">Skills</a>
+      <a class="flip" style="--accent:#ffd23f" href="#experience">Experience</a>
+      <a class="flip" style="--accent:#f8bfc6" href="#offduty">Off duty</a>
+    </nav>
+    <div class="actions">
+      <button class="round" id="toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">+</button>
+      <a class="flip dark" style="--accent:#ff5a1f" href="#contact">Say hi</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Sleeve, record slides out, label becomes About -->
+    <div class="track" id="top">
+      <section class="stage">
+        <div class="hero">
+          <p class="hello hand">Dear visitor,</p>
+          <h1 id="title"></h1>
+          <p class="sub" data-text="tagline"></p>
+          <button class="pill big" type="button" id="play">▶ Press play</button>
+          <small>or scroll to slide the record out</small>
+        </div>
+
+        <div class="record disc" id="disc"></div>
+        <div class="sleeve" id="sleeve"></div>
+
+        <span class="sticker" data-sticker="note"></span>
+        <span class="sticker" data-sticker="phones"></span>
+        <span class="sticker" data-sticker="star"></span>
+
+        <div class="reveal" id="reveal">
+          <div class="notes" id="notes">
+            <figure><img src="images/about.webp" alt="Jake Roberts with parents" width="960" height="720"></figure>
+            <div>
+              <p class="hand">now playing,</p>
+              <h2>About me</h2>
+              <div id="aboutText"></div>
+              <ul id="tags"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 2. Roles -->
+    <section class="panel roles" id="roles">
+      <div class="heading">
+        <p class="hand kicker">on the bill</p>
+        <h2>Three sets, one artist</h2>
+      </div>
+      <div class="posters" id="roleList"></div>
+    </section>
+
+    <!-- 3. Projects -->
+    <section class="panel projects" id="projects">
+      <div class="heading">
+        <p class="hand kicker">dig through</p>
+        <h2>The crate</h2>
+        <p class="lede">Eight records. Flip through the stack, and tap the front cover to read its liner notes.</p>
+        <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+      </div>
+      <div class="flipper" id="stack" tabindex="0" role="group" aria-label="Project stack. Use the left and right arrow keys to flip through."></div>
+      <div class="stack-nav">
+        <button type="button" class="round flat" id="prev" aria-label="Previous project">←</button>
+        <p id="count" aria-live="polite"></p>
+        <button type="button" class="round flat" id="next" aria-label="Next project">→</button>
+        <ol id="picks"></ol>
+      </div>
+
+      <div class="chain">
+        <h3>One problem led to the next</h3>
+        <ol id="chain"></ol>
+      </div>
+    </section>
+
+    <!-- 4. Skills -->
+    <section class="panel skills" id="skills">
+      <div class="side-column">
+        <div class="tracklist card">
+          <p class="hand kicker">the tracklist</p>
+          <h2>What I play</h2>
+          <ol id="tracks"></ol>
+        </div>
+        <div class="card playing" id="detail" aria-live="polite"></div>
+      </div>
+      <div class="cortex card">
+        <div class="cortex-row" id="roleLights" role="group" aria-label="Light up a role"></div>
+        <div class="brainbox">
+          <canvas id="brain" tabindex="0" aria-label="Rotatable neural map of skills. Use the arrow keys to rotate. Pick a track to read its skills as a list."></canvas>
+          <p class="hint hand">drag to spin · tap a neuron</p>
+        </div>
+        <div class="cortex-row" role="group" aria-label="Map options">
+          <button type="button" class="pill" id="memories">Memories</button>
+          <button type="button" class="pill" id="signals">Signals</button>
+          <button type="button" class="pill" id="spin">Spin</button>
+          <button type="button" class="pill" id="studied">What I studied</button>
+          <button type="button" class="pill" id="resetView">Reset view</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Experience -->
+    <section class="panel experience" id="experience">
+      <div class="heading">
+        <p class="hand kicker">earlier releases</p>
+        <h2>Discography</h2>
+      </div>
+      <div class="releases" id="releases"></div>
+      <div class="card certs">
+        <h3>Certificates</h3>
+        <ul id="certs"></ul>
+      </div>
+    </section>
+
+    <!-- 6. Away from the screen -->
+    <section class="panel offduty" id="offduty">
+      <div class="heading">
+        <p class="hand kicker">spin me</p>
+        <h2>Off duty</h2>
+      </div>
+      <div class="turntable">
+        <div class="deck-side">
+          <div class="platter">
+            <div id="spinner" role="slider" tabindex="0" aria-label="Spin the record. Use the arrow keys." aria-valuemin="1"></div>
+            <div class="spin-label" id="spinLabel" aria-hidden="true"></div>
+            <svg class="stylus" viewBox="0 0 600 600" aria-hidden="true">
+              <g class="tonearm">
+                <path d="M566 44L452 74L368 150" fill="none" stroke="#1f1612" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="-17" y="-29" width="34" height="52" rx="10" transform="translate(358 160) rotate(48)" fill="#fffaf2" stroke="#1f1612" stroke-width="5"/>
+                <circle cx="347" cy="170" r="5" fill="#1f1612"/>
+              </g>
+              <circle cx="566" cy="44" r="30" fill="#fffaf2" stroke="#1f1612" stroke-width="5"/>
+              <circle cx="566" cy="44" r="9" fill="#1f1612"/>
+            </svg>
+          </div>
+          <div class="spin-nav">
+            <button type="button" class="round flat" id="spinBack" aria-label="Spin back">←</button>
+            <p class="hand">drag to spin</p>
+            <button type="button" class="round flat" id="spinOn" aria-label="Spin forward">→</button>
+          </div>
+        </div>
+        <div class="card liner" id="liner" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 7. Contact -->
+    <section class="contact" id="contact">
+      <div class="panel talk">
+        <div>
+          <p class="hand kicker">drop a note</p>
+          <h2>Let's sync up</h2>
+          <p class="lede" data-text="contactLine"></p>
+        </div>
+        <form class="card" id="form" method="POST" novalidate>
+          <fieldset>
+            <legend>What's it about?</legend>
+            <label class="chip"><input type="radio" name="topic" value="Job opportunity" checked><span>A role</span></label>
+            <label class="chip"><input type="radio" name="topic" value="Project or collaboration"><span>A project</span></label>
+            <label class="chip"><input type="radio" name="topic" value="Just saying hi"><span>Just hi</span></label>
+          </fieldset>
+          <div class="row">
+            <label class="field">Your name<input name="name" type="text" autocomplete="name" required maxlength="100"></label>
+            <label class="field">Your email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+          </div>
+          <label class="field">Message<textarea name="message" rows="5" required minlength="10" maxlength="5000"></textarea></label>
+          <!-- Honeypot: people never see this field. -->
+          <input class="hp" name="_gotcha" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="send">
+            <button class="pill big solid" type="submit" id="send">Send message →</button>
+            <p id="formStatus" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+      <div class="bento">
+        <div class="socials" id="socials"></div>
+        <div class="signoff">
+          <div>
+            <h2>Liked the record?<br><i>Let's make one.</i></h2>
+          </div>
+          <nav aria-label="Footer">
+            <a href="#top">Home</a>
+            <a href="#about">About</a>
+            <a href="#projects">Projects</a>
+            <a href="#skills">Skills</a>
+            <a href="#experience">Experience</a>
+            <a href="#offduty">Off duty</a>
+          </nav>
+          <p class="legal">© <span id="now"></span> <span data-text="name"></span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="case" aria-labelledby="caseTitle"></dialog>
+
+  <script src="content.js"></script>
+  <script src="covers.js"></script>
+  <script src="app.js"></script>
+  <script src="cortex-data.js"></script>
+  <script src="cortex.js"></script>
+  <script src="offduty.js"></script>
+</body>
+</html>

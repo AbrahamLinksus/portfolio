@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://jakeroberts.vercel.app/sitemap.xml

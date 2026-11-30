@@ -1,26 +1,4 @@
-# build output
-dist/
-.astro/
-
-# dependencies
-node_modules/
-
-# logs
-npm-debug.log*
-
-# environment variables
+.DS_Store
+.vercel/
 .env
 .env.*
-!.env.example
-
-# editors / OS
-.vscode/*
-!.vscode/extensions.json
-.idea/
-.DS_Store
-
-# Vercel
-.vercel/
-
-# synced notes repo (rebuilt every build)
-.cache/
