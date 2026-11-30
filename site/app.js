@@ -398,27 +398,29 @@ requestAnimationFrame(frame);
 
 /* ---------- navigation ---------- */
 const toggle = $("#toggle");
-const menu = $("#menu");
-function setMenu(open) {
-  menu.classList.toggle("open", open);
-  toggle.setAttribute("aria-expanded", open);
-  toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  toggle.textContent = open ? "×" : "+";
-}
-toggle.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
-document.addEventListener("pointerdown", (e) => !e.target.closest(".top") && setMenu(false));
+const menu = $("#sitemenu");
+const closeMenu = () => menu.open && menu.close();
+toggle.addEventListener("click", () => {
+  menu.showModal();
+  $("#menuClose").focus();
+});
+$("#menuClose").addEventListener("click", closeMenu);
+// a wider window shows the buttons in the bar again
+window.matchMedia("(min-width: 1001px)").addEventListener("change", closeMenu);
 
-// the buttons step aside while reading downwards (styled for phones only)
+// past the opening the bar gets a background; on phones it also steps aside while reading downwards
 const header = $(".top");
 let lastY = window.scrollY;
-window.addEventListener("scroll", () => {
+function dressHeader() {
   const y = window.scrollY;
+  const past = y > trackEnd() + 8;
+  header.classList.toggle("scrolled", past);
   if (Math.abs(y - lastY) < 8) return;
-  header.classList.toggle("away", y > lastY && y > trackEnd() + 8);
-  setMenu(false);
+  header.classList.toggle("away", y > lastY && past);
   lastY = y;
-}, { passive: true });
-document.addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
+}
+window.addEventListener("scroll", dressHeader, { passive: true });
+dressHeader();
 
 function goTo(id) {
   const behavior = calm ? "auto" : "smooth";
@@ -432,7 +434,7 @@ $$('a[href^="#"]').forEach((a) =>
     e.preventDefault();
     const id = a.getAttribute("href").slice(1);
     history.replaceState(null, "", "#" + id);
-    setMenu(false);
+    closeMenu();
     goTo(id);
   })
 );

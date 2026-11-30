@@ -23,10 +23,26 @@
       <a class="flip" style="--accent:#f8bfc6" href="#offduty">Off duty</a>
     </nav>
     <div class="actions">
-      <button class="round" id="toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">+</button>
+      <button class="menu-button" id="toggle" type="button" aria-haspopup="dialog" aria-controls="sitemenu">Menu <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>
       <a class="flip dark" style="--accent:#ff5a1f" href="#contact">Say hi</a>
     </div>
   </header>
+
+  <!-- small screens: the menu takes the whole page -->
+  <dialog class="sitemenu" id="sitemenu" aria-label="Site menu">
+    <div class="sitemenu-bar">
+      <a class="logo" href="#top" aria-label="Back to top"></a>
+      <button class="menu-button" id="menuClose" type="button">Close <span class="cross" aria-hidden="true">×</span></button>
+    </div>
+    <nav aria-label="Main">
+      <a href="#about" style="--c:#ff5a1f"><span class="num" aria-hidden="true">01</span><span class="letter" aria-hidden="true">A</span><span class="name">About</span></a>
+      <a href="#projects" style="--c:#4a9bff"><span class="num" aria-hidden="true">02</span><span class="letter" aria-hidden="true">P</span><span class="name">Projects</span></a>
+      <a href="#skills" style="--c:#4fd39a"><span class="num" aria-hidden="true">03</span><span class="letter" aria-hidden="true">S</span><span class="name">Skills</span></a>
+      <a href="#experience" style="--c:#ffd23f"><span class="num" aria-hidden="true">04</span><span class="letter" aria-hidden="true">E</span><span class="name">Experience</span></a>
+      <a href="#offduty" style="--c:#f8bfc6"><span class="num" aria-hidden="true">05</span><span class="letter" aria-hidden="true">O</span><span class="name">Off duty</span></a>
+      <a href="#contact" style="--c:#fffaf2"><span class="num" aria-hidden="true">06</span><span class="letter" aria-hidden="true">C</span><span class="name">Say hi</span></a>
+    </nav>
+  </dialog>
 
   <main>
     <!-- 1. Sleeve, record slides out, label becomes About -->
