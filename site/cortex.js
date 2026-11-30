@@ -259,17 +259,17 @@
     const dt = Math.min(50, now - last || 16);
     last = now;
     if (aim) {
-      cam.yaw += (aim.yaw - cam.yaw) * 0.12; cam.pitch += (aim.pitch - cam.pitch) * 0.12;
+      cam.yaw += (aim.yaw - cam.yaw) * 0.06; cam.pitch += (aim.pitch - cam.pitch) * 0.06;
       if (Math.abs(aim.yaw - cam.yaw) < 0.002 && Math.abs(aim.pitch - cam.pitch) < 0.002) aim = null;
     } else if (!dragging) {
       cam.yaw += vel.yaw; cam.pitch = Math.max(-1.3, Math.min(1.3, cam.pitch + vel.pitch));
       vel.yaw *= 0.94; vel.pitch *= 0.94;
-      if (spin && !hover && Math.abs(vel.yaw) < 0.001) cam.yaw += (0.0022 * dt) / 16;
+      if (spin && !hover && Math.abs(vel.yaw) < 0.001) cam.yaw += (0.0012 * dt) / 16;
     }
     if (signals) {
       if (pulses.length < 28 && Math.random() < 0.35) {
         const pool = SYN.filter((e) => lit(e.a) && lit(e.b));
-        if (pool.length) pulses.push({ e: pool[Math.floor(Math.random() * pool.length)], t: 0, dir: Math.random() < 0.5 ? 1 : -1, sp: 0.008 + Math.random() * 0.01 });
+        if (pool.length) pulses.push({ e: pool[Math.floor(Math.random() * pool.length)], t: 0, dir: Math.random() < 0.5 ? 1 : -1, sp: 0.0045 + Math.random() * 0.0055 });
       }
       pulses.forEach((p) => (p.t += (p.sp * dt) / 16));
       pulses = pulses.filter((p) => p.t < 1);

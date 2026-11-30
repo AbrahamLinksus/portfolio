@@ -100,7 +100,7 @@
     let last = performance.now();
     const step = (now) => {
       // eased by elapsed time, so a slow device lands as quickly as a fast one
-      const eased = calm ? 1 : 1 - Math.pow(0.86, Math.max(0, now - last) / 16.7);
+      const eased = calm ? 1 : 1 - Math.pow(0.93, Math.max(0, now - last) / 16.7);
       last = now;
       angle += (goal - angle) * eased;
       if (Math.abs(goal - angle) < 0.3) angle = goal;

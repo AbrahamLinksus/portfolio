@@ -137,7 +137,7 @@ function show(next) {
         { transform: "translate(-30%, -20px) rotate(-4deg)", zIndex: 1, offset: 0.65 },
         { zIndex: 1 },
       ],
-      { id: "swing", duration: 650, easing: "ease-in-out" }
+      { id: "swing", duration: 1150, easing: "ease-in-out" }
     );
   }
 }
@@ -315,12 +315,9 @@ const sleeve = $("#sleeve");
 const disc = $("#disc");
 const reveal = $("#reveal");
 const notes = $("#notes");
-// unless motion is reduced, sections stack, and the first one slides up over the About screen
-if (!calm) document.documentElement.classList.add("stacking");
-const overlap = () => (calm ? 0 : stage.clientHeight);
 // how much of the About card does not fit on the screen; the page gets that much extra scroll
 let spill = 0;
-const trackEnd = () => track.offsetHeight - window.innerHeight - spill - overlap();
+const trackEnd = () => track.offsetHeight - window.innerHeight - spill;
 function fitAbout() {
   const box = getComputedStyle(reveal);
   const need = notes.offsetHeight + parseFloat(box.paddingTop) + parseFloat(box.paddingBottom);
@@ -372,7 +369,7 @@ function render(p, dt) {
 
   const D = S * 0.94;
   disc.style.transform = `translate(${rx - D / 2}px, ${ry - D / 2}px) scale(${scale * zoom})`;
-  if (!calm) angle += dt * 200 * t2 * (1 - t5);
+  if (!calm) angle += dt * 120 * t2 * (1 - t5);
   disc.firstElementChild.style.transform = `rotate(${angle + p * 540}deg)`;
 
   const labelR = 0.18 * D * scale * zoom;
@@ -390,7 +387,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const target = clamp(window.scrollY / trackEnd());
-  shown = calm ? target : lerp(shown, target, 1 - Math.pow(0.0005, dt));
+  shown = calm ? target : lerp(shown, target, 1 - Math.pow(0.03, dt));
   if (Math.abs(target - shown) < 0.0005) shown = target;
   // skip the work once the opening is far above the screen
   if (window.scrollY < track.offsetHeight) render(shown, dt);
@@ -430,21 +427,37 @@ function dressHeader() {
 window.addEventListener("scroll", dressHeader, { passive: true });
 dressHeader();
 
-// a stacked section may be held in place, so measure where it sits in the page itself
-function sectionTop(el) {
-  const root = document.documentElement;
-  root.classList.add("measuring");
-  const y = el.getBoundingClientRect().top + window.scrollY;
-  root.classList.remove("measuring");
-  return y;
+// an unhurried scroll to a place on the page; touching or scrolling takes over straight away
+let gliding = 0;
+const stopGlide = () => cancelAnimationFrame(gliding);
+["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) => window.addEventListener(type, stopGlide, { passive: true }));
+function glide(target, length, curve = ease) {
+  stopGlide();
+  if (calm) return window.scrollTo({ top: target(), behavior: "instant" });
+  const from = window.scrollY;
+  length ??= clamp(900 + Math.abs(target() - from) * 0.25, 1200, 2400); // milliseconds
+  let start = null;
+  const step = (now) => {
+    start ??= now;
+    const t = clamp((now - start) / length);
+    // the target is read each time, in case the page grows on the way
+    window.scrollTo({ top: lerp(from, target(), curve(t)), behavior: "instant" });
+    if (t < 1) gliding = requestAnimationFrame(step);
+  };
+  gliding = requestAnimationFrame(step);
 }
 
+// playing the record: an almost even pace, so each step of the slide-out can be followed
+const OPENING = 9000; // milliseconds from the very top to the About card
+const steady = (t) => 0.6 * t + 0.4 * (0.5 - Math.cos(Math.PI * t) / 2);
+
 function goTo(id) {
-  const behavior = calm ? "auto" : "smooth";
   // "About" is the final frame of the opening animation
-  if (id === "about") window.scrollTo({ top: trackEnd(), behavior });
-  else if (id === "top") window.scrollTo({ top: 0, behavior });
-  else window.scrollTo({ top: sectionTop($("#" + id)), behavior });
+  const left = 1 - window.scrollY / trackEnd(); // how much of the opening is still to play
+  if (id === "about" && left > 0) glide(trackEnd, Math.max(1500, OPENING * left), steady);
+  else if (id === "about") glide(trackEnd);
+  else if (id === "top") glide(() => 0);
+  else glide(() => $("#" + id).getBoundingClientRect().top + window.scrollY);
 }
 $$('a[href^="#"]').forEach((a) =>
   a.addEventListener("click", (e) => {
@@ -463,5 +476,5 @@ window.addEventListener("load", () => {
     window.scrollTo({ top: trackEnd(), behavior: "instant" });
     render((shown = 1), 0); // show the finished frame at once
   }
-  else if (id && document.getElementById(id)) window.scrollTo({ top: sectionTop(document.getElementById(id)), behavior: "instant" });
+  else if (id && document.getElementById(id)) document.getElementById(id).scrollIntoView({ behavior: "instant" });
 });
