@@ -400,7 +400,21 @@ requestAnimationFrame(frame);
 const toggle = $("#toggle");
 const menu = $("#sitemenu");
 const closeMenu = () => menu.open && menu.close();
+// the row for whatever is on screen says it is playing
+function markPlaying() {
+  const here = ["roles", "projects", "skills", "experience", "offduty", "contact"]
+    .filter((id) => $("#" + id).getBoundingClientRect().top <= window.innerHeight / 2)
+    .pop() ?? (window.scrollY >= trackEnd() * 0.8 ? "about" : null);
+  $$("#sitemenu nav a").forEach((row) => {
+    const playing = row.getAttribute("href") === "#" + here;
+    const note = row.querySelector(".note");
+    row.toggleAttribute("aria-current", playing);
+    if (playing) row.setAttribute("aria-current", "location");
+    note.textContent = playing ? "now playing" : note.dataset.note;
+  });
+}
 toggle.addEventListener("click", () => {
+  markPlaying();
   menu.showModal();
   $("#menuClose").focus();
 });
