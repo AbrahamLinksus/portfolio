@@ -448,13 +448,13 @@ function glide(target, length, curve = ease) {
 }
 
 // playing the record: an almost even pace, so each step of the slide-out can be followed
-const OPENING = 9000; // milliseconds from the very top to the About card
+const OPENING = 5000; // milliseconds from the very top to the About card
 const steady = (t) => 0.6 * t + 0.4 * (0.5 - Math.cos(Math.PI * t) / 2);
 
 function goTo(id) {
   // "About" is the final frame of the opening animation
   const left = 1 - window.scrollY / trackEnd(); // how much of the opening is still to play
-  if (id === "about" && left > 0) glide(trackEnd, Math.max(1500, OPENING * left), steady);
+  if (id === "about" && left > 0) glide(trackEnd, Math.max(1200, OPENING * left), steady);
   else if (id === "about") glide(trackEnd);
   else if (id === "top") glide(() => 0);
   else glide(() => $("#" + id).getBoundingClientRect().top + window.scrollY);

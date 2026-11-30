@@ -19,6 +19,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--ink); color: var(--ink); font-family: var(--body); overflow-x: clip; }
 a { color: inherit; }
+/* things that start off enlarged or off to one side must not widen the page: phones would
+   zoom the layout out around them, pushing the bottom bar off the screen */
+main { overflow-x: clip; }
 h2 { font: 400 clamp(46px, 7.5vw, 108px)/.98 var(--display); text-transform: uppercase; }
 h3 { font: 400 clamp(26px, 2.6vw, 38px)/1.05 var(--display); text-transform: uppercase; }
 .hand { font-family: var(--hand); font-weight: 700; line-height: 1.05; }
