@@ -17,21 +17,21 @@ const CONTENT = {
   ],
   "roles": [
     {
-      "role": "Software Engineer",
+      "role": "Software",
       "colour": "#ff5a1f",
       "figure": "2,000",
       "project": "reachinbox-scheduler",
       "line": "emails in a load test, none lost or sent twice."
     },
     {
-      "role": "AI Engineer",
+      "role": "AI",
       "colour": "#4a9bff",
       "figure": "95.3%",
       "project": "study-copilot",
       "line": "of time-sensitive questions answered correctly, up from 67.2%."
     },
     {
-      "role": "Data Scientist",
+      "role": "Data",
       "colour": "#ffd23f",
       "figure": "12.85M",
       "project": "recall-prediction",
