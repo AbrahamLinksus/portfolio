@@ -20,18 +20,38 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/opening.css">
+  <link rel="stylesheet" href="css/roles.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/skills.css">
+  <link rel="stylesheet" href="css/experience.css">
+  <link rel="stylesheet" href="css/offduty.css">
+  <link rel="stylesheet" href="css/contact.css">
+  <link rel="stylesheet" href="css/dialog.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <link rel="modulepreload" href="content.js">
+  <link rel="modulepreload" href="js/art.js">
+  <link rel="modulepreload" href="js/contact.js">
+  <link rel="modulepreload" href="js/cortex-data.js">
+  <link rel="modulepreload" href="js/cortex.js">
+  <link rel="modulepreload" href="js/covers.js">
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/motion.js">
+  <link rel="modulepreload" href="js/nav.js">
+  <link rel="modulepreload" href="js/notes.js">
+  <link rel="modulepreload" href="js/offduty.js">
+  <link rel="modulepreload" href="js/opening.js">
+  <link rel="modulepreload" href="js/page.js">
+  <link rel="modulepreload" href="js/projects.js">
+  <link rel="modulepreload" href="js/sections-list.js">
+  <link rel="modulepreload" href="js/utils.js">
 </head>
 <body>
   <header class="top">
     <a class="logo" href="#top" aria-label="Back to top"></a>
-    <nav id="menu" aria-label="Sections">
-      <a class="flip" style="--accent:#ff5a1f" href="#about">About</a>
-      <a class="flip" style="--accent:#4a9bff" href="#projects">Projects</a>
-      <a class="flip" style="--accent:#4fd39a" href="#skills">Skills</a>
-      <a class="flip" style="--accent:#ffd23f" href="#experience">Experience</a>
-      <a class="flip" style="--accent:#f8bfc6" href="#offduty">Off duty</a>
-    </nav>
+    <nav id="menu" aria-label="Sections"></nav>
     <div class="actions">
       <button class="menu-button" id="toggle" type="button" aria-haspopup="dialog" aria-controls="sitemenu">Menu <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>
       <a class="flip dark" style="--accent:#ff5a1f" href="#contact">Say hi</a>
@@ -45,38 +65,7 @@
       <p class="hand">flip to</p>
       <p class="title">Any track</p>
     </div>
-    <nav aria-label="Main">
-      <a href="#about" style="--c:#ff5a1f">
-        <span class="num" aria-hidden="true">A1</span>
-        <span class="words"><span class="name">About</span><span class="note" data-note="meet the artist">meet the artist</span></span>
-        <span class="wax" aria-hidden="true"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4.5-7 8-7s7 2 8 7"/></svg></i></span>
-      </a>
-      <a href="#projects" style="--c:#4a9bff">
-        <span class="num" aria-hidden="true">A2</span>
-        <span class="words"><span class="name">Projects</span><span class="note" data-note="dig through">dig through</span></span>
-        <span class="wax" aria-hidden="true"><i><svg viewBox="0 0 24 24"><rect x="3" y="9" width="13" height="12" rx="2"/><path d="M7 6h12a2 2 0 0 1 2 2v9M11 3h10"/></svg></i></span>
-      </a>
-      <a href="#skills" style="--c:#4fd39a">
-        <span class="num" aria-hidden="true">A3</span>
-        <span class="words"><span class="name">Skills</span><span class="note" data-note="the tracklist">the tracklist</span></span>
-        <span class="wax" aria-hidden="true"><i><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="8" r="2.5"/><circle cx="10" cy="19" r="2.5"/><path d="M7.5 6.5 16.5 7.8M6 8.4 9 16.6M17.5 10 11.5 17"/></svg></i></span>
-      </a>
-      <a href="#experience" style="--c:#ffd23f">
-        <span class="num" aria-hidden="true">A4</span>
-        <span class="words"><span class="name">Experience</span><span class="note" data-note="earlier releases">earlier releases</span></span>
-        <span class="wax" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></i></span>
-      </a>
-      <a href="#offduty" style="--c:#f8bfc6">
-        <span class="num" aria-hidden="true">A5</span>
-        <span class="words"><span class="name">Off duty</span><span class="note" data-note="spin me">spin me</span></span>
-        <span class="wax" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i></span>
-      </a>
-      <a href="#contact" style="--c:#1f1612">
-        <span class="num" aria-hidden="true">A6</span>
-        <span class="words"><span class="name">Say hi</span><span class="note" data-note="drop a note">drop a note</span></span>
-        <span class="wax" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 10h8"/></svg></i></span>
-      </a>
-    </nav>
+    <nav aria-label="Main"></nav>
     <div class="sitemenu-bar">
       <a class="logo" href="#top" aria-label="Back to top"></a>
       <button class="menu-button" id="menuClose" type="button">Close <span class="cross" aria-hidden="true">×</span></button>
@@ -251,14 +240,7 @@
             <h2>Liked the record?<br><i>Let's make one.</i></h2>
             <div class="socials" id="socials"></div>
           </div>
-          <nav aria-label="Footer">
-            <a href="#top">Home</a>
-            <a href="#about">About</a>
-            <a href="#projects">Projects</a>
-            <a href="#skills">Skills</a>
-            <a href="#experience">Experience</a>
-            <a href="#offduty">Off duty</a>
-          </nav>
+          <nav aria-label="Footer"></nav>
           <p class="legal">© <span id="now"></span> <span data-text="name"></span></p>
         </div>
       </div>
@@ -267,12 +249,6 @@
 
   <dialog id="case" aria-labelledby="caseTitle"></dialog>
 
-  <script src="content.js"></script>
-  <script src="covers.js"></script>
-  <script src="app.js"></script>
-  <script src="cortex-data.js"></script>
-  <script src="cortex.js"></script>
-  <script src="offduty.js"></script>
-  <script src="motion.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

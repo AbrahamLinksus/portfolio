@@ -1,0 +1,231 @@
+/* The contact form and footer. */
+
+.talk {
+  background: var(--orange);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: start;
+}
+
+.talk .kicker {
+  color: var(--ink);
+}
+
+@media (min-width: 761px) {
+  .talk h2 {
+    font-size: clamp(44px, 5.4vw, 84px);
+  }
+}
+
+#form {
+  padding: clamp(18px, 3vw, 38px);
+  display: grid;
+  gap: 18px;
+}
+
+fieldset {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+legend,
+.field {
+  font: 700 12px var(--body);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+legend {
+  margin-bottom: 10px;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+}
+
+.chip span {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 10px 18px;
+}
+
+.chip input:checked + span {
+  background: var(--yellow);
+}
+
+.chip input:focus-visible + span {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  font: 400 16px var(--body);
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  padding: 12px 18px;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.field [aria-invalid="true"] {
+  border-color: #c4203f;
+  background: #fff0f2;
+}
+
+.hp {
+  position: absolute;
+  left: -9999px;
+}
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+#formStatus {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#formStatus.fail {
+  color: #a8132f;
+}
+
+.bento {
+  padding: 0 var(--gap) var(--gap);
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.signoff {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  background: var(--green);
+  border-radius: var(--r);
+  padding: clamp(24px, 3.5vw, 48px);
+}
+
+.signoff h2 {
+  font-size: clamp(36px, 4.4vw, 64px);
+}
+
+.signoff h2 i {
+  font-style: normal;
+  color: #0b4a2f;
+}
+
+.signoff nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+.signoff nav a {
+  text-decoration: none;
+}
+
+.signoff nav a:hover {
+  text-decoration: underline;
+}
+
+.legal {
+  grid-column: 1 / -1;
+  align-self: end;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .talk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .signoff,
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  /* contact */
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .chip span {
+    display: block;
+    text-align: center;
+    font-size: 13px;
+    padding: 12px 4px;
+  }
+
+  #form {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .send .pill {
+    width: 100%;
+  }
+
+  .signoff nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+
+  .signoff nav a {
+    padding-block: 14px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .bento {
+    padding-bottom: 80px;
+  }
+}

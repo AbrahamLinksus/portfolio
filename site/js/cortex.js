@@ -1,34 +1,38 @@
-// The skill map: a rotatable "brain" of skills, carried over from the previous portfolio.
-// The tracklist picks which group of neurons lights up.
+// The skill map: a rotatable "brain" of skills. The tracklist picks which group of neurons lights up.
+import { CONTENT } from "../content.js";
+import { CORTEX_DATA } from "./cortex-data.js";
+import { $, $$, ROMAN, calm, esc } from "./utils.js";
+
+// moves the neurons between scattered (0) and in place (1) as the section scrolls in
+export let gatherNeurons;
+
 (() => {
   const data = CORTEX_DATA;
   const groups = CONTENT.skillGroups;
-  const $ = (sel) => document.querySelector(sel);
-  const $$ = (sel) => document.querySelectorAll(sel);
-  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
   // one shape and colour per skill group, in tracklist order
   const SHAPES = ["circle", "square", "diamond", "triangle", "hex", "star"];
   const HEX = ["#ff5a1f", "#2f7fe6", "#1fa573", "#d99f00", "#e0527c", "#7a55c9"];
-  const ROLES = {
-    swe: { name: "Software Engineer", hex: "#ff5a1f" },
-    ai: { name: "AI Engineer", hex: "#2f7fe6" },
-    data: { name: "Data Scientist", hex: "#d99f00" },
-  };
+  // role names come from content.js; each borrows one of the colours above
+  const ROLE_COLOUR = { swe: HEX[0], ai: HEX[1], data: HEX[3] };
+  const ROLES = Object.fromEntries(CONTENT.roles.map((r) => [r.id, { name: r.title, hex: ROLE_COLOUR[r.id] }]));
   const LEVELS = { A: "Advanced", C: "Comfortable", L: "Learning" };
-  const INK = "31,22,18";
+  const INK_RGB = "31,22,18";
 
   const mix = (hex, to, t) => {
     const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
     return `rgb(${[16, 8, 0].map((s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t))})`;
   };
   const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; };
-  const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  // repeatable "random" numbers between 0 and 1, so the map looks the same on every visit
+  const noise = (n) => { const x = Math.sin(n) * 43758.5453; return x - Math.floor(x); };
+  const hash = (n) => noise(n * 127.1);
   const shades = HEX.map((h) => ({ L: mix(h, "#ffffff", 0.55), C: h, A: mix(h, "#000000", 0.42) }));
 
   /* ---------- the network ---------- */
-  const S = data.neurons.map((n, i) => ({ ...n, id: i }));
+  // a skill listed in content.js takes its group and level from there; the data file holds the rest
+  const listed = new Map(groups.flatMap((g, cat) => g.skills.map((s) => [s.name, { cat, lvl: s.level[0] }])));
+  const S = data.neurons.map((n, i) => ({ ...n, ...listed.get(n.name), id: i }));
   const REG = data.regions;
   const PROJ = data.projects;
   const byName = new Map(S.map((s) => [s.name, s]));
@@ -100,22 +104,18 @@
     if (track >= 0) return S.some((s) => s.cat === track && s.work.includes(k));
     return role === "all" || REG[k].roles.includes(role);
   };
-  const accent = () => (track >= 0 ? rgb(HEX[track]) : role !== "all" ? rgb(ROLES[role].hex) : INK);
+  const accent = () => (track >= 0 ? rgb(HEX[track]) : role !== "all" ? rgb(ROLES[role].hex) : INK_RGB);
 
   /* ---------- drawing ---------- */
   const canvas = $("#brain");
   const ctx = canvas.getContext("2d");
   let W = 0, H = 0;
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HOME = { yaw: 0.22, pitch: -0.24 };
   const cam = { ...HOME }, vel = { yaw: 0, pitch: 0 };
   let aim = null, spin = !calm, signals = !calm, memories = true, dragging = false;
   let pulses = [], placed = [];
   let gather = 1; // 0: neurons scattered across the box, 1: in their places
-  const chance = (p, n) => {
-    const v = Math.sin(p[0] * 127.1 + p[1] * 311.7 + p[2] * 74.7 + n) * 43758.5453;
-    return v - Math.floor(v);
-  };
+  const chance = (p, n) => noise(p[0] * 127.1 + p[1] * 311.7 + p[2] * 74.7 + n);
 
   const view = (p) => {
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
@@ -162,19 +162,19 @@
     ctx.clearRect(0, 0, W, H);
     const focus = hover || pinned;
     const acc = accent();
-    const filtered = acc !== INK;
+    const filtered = acc !== INK_RGB;
 
     const regs = regions.map((r) => ({ r, q: view(r.p) }));
     regs.forEach(({ r, q }) => {
       const on = regionLit(r.k);
-      glow(q, (26 + (70 * r.size) / biggest) * q.f, on ? acc : INK, on ? 0.16 : 0.03);
+      glow(q, (26 + (70 * r.size) / biggest) * q.f, on ? acc : INK_RGB, on ? 0.16 : 0.03);
     });
 
     S.forEach((s) => {
       const from = view(s.p);
       [...s.work].forEach((k) => {
         const on = lit(s) && regionLit(k);
-        line(from, view(REG[k].p), `rgba(${INK},${on ? (focus === s ? 0.5 : 0.05) : 0.012})`, focus === s ? 1.2 : 0.5);
+        line(from, view(REG[k].p), `rgba(${INK_RGB},${on ? (focus === s ? 0.5 : 0.05) : 0.012})`, focus === s ? 1.2 : 0.5);
       });
     });
 
@@ -182,7 +182,7 @@
       const hot = focus && (a === focus || b === focus);
       if (!(lit(a) && lit(b)) && !hot) return;
       const A = view(a.p), B = view(b.p), C = view(bend(a.p, b.p));
-      ctx.strokeStyle = hot ? `rgba(${INK},.75)` : `rgba(${acc},${filtered ? 0.12 + 0.08 * w : 0.035 + 0.035 * w})`;
+      ctx.strokeStyle = hot ? `rgba(${INK_RGB},.75)` : `rgba(${acc},${filtered ? 0.12 + 0.08 * w : 0.035 + 0.035 * w})`;
       ctx.lineWidth = hot ? 1.4 : 0.5 + 0.3 * w;
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(C.x, C.y, B.x, B.y); ctx.stroke();
     });
@@ -197,12 +197,12 @@
     if (memories) {
       THREADS.forEach(([a, b]) => {
         const hot = focus === a.s || focus === b.s;
-        if ((lit(a.s) && lit(b.s)) || hot) line(view(a.m.p), view(b.m.p), `rgba(${INK},${hot ? 0.45 : 0.1})`, hot ? 0.9 : 0.5);
+        if ((lit(a.s) && lit(b.s)) || hot) line(view(a.m.p), view(b.m.p), `rgba(${INK_RGB},${hot ? 0.45 : 0.1})`, hot ? 0.9 : 0.5);
       });
       MEM.forEach(({ m, s }) => {
         const on = lit(s), q = view(m.p), hot = focus === s;
         ctx.globalAlpha = on ? (hot ? 1 : 0.85) : 0.06;
-        line(view(s.p), q, `rgba(${INK},${hot ? 0.35 : 0.08})`, 0.5);
+        line(view(s.p), q, `rgba(${INK_RGB},${hot ? 0.35 : 0.08})`, 0.5);
         const r = (hot ? 2.4 : 1.7) * q.f;
         ctx.beginPath();
         if (m.kind === "note") ctx.rect(q.x - r, q.y - r, r * 2, r * 2);
@@ -223,7 +223,7 @@
       shape(SHAPES[s.cat], q.x, q.y, r);
       ctx.fillStyle = shades[s.cat][s.lvl]; ctx.fill();
       ctx.lineWidth = 1.1; ctx.strokeStyle = "rgba(255,250,242,.95)"; ctx.stroke();
-      if (s === focus) { shape(SHAPES[s.cat], q.x, q.y, r + 4); ctx.lineWidth = 2.4; ctx.strokeStyle = `rgb(${INK})`; ctx.stroke(); }
+      if (s === focus) { shape(SHAPES[s.cat], q.x, q.y, r + 4); ctx.lineWidth = 2.4; ctx.strokeStyle = `rgb(${INK_RGB})`; ctx.stroke(); }
       ctx.globalAlpha = 1;
       if (on) placed.push({ s, x: q.x, y: q.y, r: Math.max(r, 8) });
     });
@@ -237,7 +237,7 @@
       ctx.lineWidth = 5; ctx.strokeStyle = "rgba(244,238,227,.94)";
       const label = r.name.toUpperCase(), width = ctx.measureText(label).width;
       const x = Math.max(width / 2 + 8, Math.min(W - width / 2 - 8, q.x));
-      ctx.strokeText(label, x, q.y - 6); ctx.fillStyle = `rgb(${INK})`; ctx.fillText(label, x, q.y - 6);
+      ctx.strokeText(label, x, q.y - 6); ctx.fillStyle = `rgb(${INK_RGB})`; ctx.fillText(label, x, q.y - 6);
       ctx.globalAlpha = 1;
     });
 
@@ -246,7 +246,7 @@
       ctx.font = '700 13px "DM Sans", sans-serif';
       const width = ctx.measureText(focus.name).width;
       const x = Math.min(W - width / 2 - 16, Math.max(width / 2 + 16, q.x)), y = Math.max(22, q.y - 28);
-      ctx.fillStyle = `rgb(${INK})`; ctx.beginPath(); ctx.roundRect(x - width / 2 - 13, y - 15, width + 26, 30, 15); ctx.fill();
+      ctx.fillStyle = `rgb(${INK_RGB})`; ctx.beginPath(); ctx.roundRect(x - width / 2 - 13, y - 15, width + 26, 30, 15); ctx.fill();
       ctx.fillStyle = "#fffaf2"; ctx.fillText(focus.name, x, y + 1);
     }
   }
@@ -277,7 +277,7 @@
     draw();
     if (visible) wake();
   }
-  window.cortexGather = (value) => {
+  gatherNeurons = (value) => {
     if (value === gather) return;
     gather = value;
     draw();
@@ -346,7 +346,7 @@
         ? `<h4>${s.memories.length} ${s.memories[0].kind === "note" ? "notes" : "problems"}</h4>
            <ol class="memlist">${s.memories.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.takeaway || "")}">${esc(m.title)}</a>${m.status === "done" ? "" : `<small>${esc(m.status)}</small>`}</li>`).join("")}</ol>`
         : s.projects.length
-          ? `<h4>Used in</h4><div class="uses">${s.projects.map((i) => `<button type="button" class="pill" data-open="${esc(PROJ[i].id)}">${esc(PROJ[i].name)}</button>`).join("")}</div>`
+          ? `<h4>Used in</h4><div class="uses">${s.projects.map((i) => `<button type="button" class="pill" data-case="${esc(PROJ[i].id)}">${esc(PROJ[i].name)}</button>`).join("")}</div>`
           : "";
       card.innerHTML = `
         <h3>${esc(s.name)}</h3>
@@ -371,10 +371,6 @@
     }
     card.scrollTop = 0;
   }
-  card.addEventListener("click", (e) => {
-    const button = e.target.closest("[data-open]");
-    if (button) openCase(button.dataset.open);
-  });
 
   /* ---------- controls ---------- */
   function select(next) {

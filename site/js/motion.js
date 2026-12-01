@@ -1,14 +1,15 @@
 // Scroll animations: headings are written and stamped, posters slap on, the crate fans out,
 // neurons gather and the Off duty record rolls in. Each one is aimed by the scroll position
 // but moves at its own unhurried pace. None of it runs for visitors who ask for reduced motion.
+import { gatherNeurons } from "./cortex.js";
+import { rollRecord } from "./offduty.js";
+import { $, $$, WIDE_MIN, calm, clamp } from "./utils.js";
+
 (() => {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (calm) return;
 
   const SECONDS = 2; // the quickest any animation may play from start to finish
 
-  const $ = (s) => document.querySelector(s);
-  const $$ = (s) => [...document.querySelectorAll(s)];
-  const clamp = (v) => Math.min(1, Math.max(0, v));
   const part = (p, from, to) => clamp((p - from) / (to - from));
   const out = (t) => 1 - Math.pow(1 - t, 3);
   const back = (t) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2); // slight overshoot
@@ -67,7 +68,7 @@
   $$(".poster").forEach((el, i) => {
     move(
       // side by side on wide screens, so they take turns; stacked on phones, so each waits to be seen
-      (vh) => (window.innerWidth > 900 ? part(entered(roles, vh, 0.55), i * 0.18, i * 0.18 + 0.64) : entered(el, vh, 0.35)),
+      (vh) => (window.innerWidth >= WIDE_MIN ? part(entered(roles, vh, 0.55), i * 0.18, i * 0.18 + 0.64) : entered(el, vh, 0.35)),
       (t) => {
         const done = t >= 1;
         el.style.opacity = done ? "" : 0.45 + 0.55 * clamp(t * 2);
@@ -99,7 +100,7 @@
       el.style.translate = t < 1 ? `${(t - 1) * 30}% 0` : "";
     })
   );
-  move((vh) => entered($("#brain"), vh, 0.7), (p) => window.cortexGather?.(out(p)));
+  move((vh) => entered($("#brain"), vh, 0.7), (p) => gatherNeurons(out(p)));
 
   /* ---------- 7. needle drop ---------- */
   const platter = $(".platter");
@@ -110,7 +111,7 @@
       const p = entered(platter, vh, 0.65);
       return top > -40 && top < vh * 0.6 ? p : Math.min(p, 0.999);
     },
-    (p) => window.offdutyRoll?.(p)
+    (p) => rollRecord(p)
   );
 
   let frame = 0, last = 0;

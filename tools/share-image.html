@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Link preview image</title>
+  <!--
+    Draws site/images/share.jpg (the picture shown when the site's link is shared).
+    From the repository folder run:   python -m http.server 4180
+    then open   http://localhost:4180/tools/share-image.html
+    and save the download over site/images/share.jpg.
+  -->
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; padding: 24px; font: 16px/1.5 "DM Sans", sans-serif; background: #1f1612; color: #f4eee3; }
+    canvas { display: block; width: 100%; max-width: 1200px; margin-bottom: 16px; }
+    a { color: #ffd23f; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <canvas width="1200" height="630"></canvas>
+  <a id="save" download="share.jpg">Download share.jpg</a>
+
+  <script type="module">
+    import { CONTENT } from "../site/content.js";
+
+    await Promise.all(['150px Anton', '56px Caveat', '700 30px "DM Sans"', '400 20px "DM Sans"'].map((f) => document.fonts.load(f)));
+    const cover = new Image();
+    cover.src = "../site/images/cover.webp";
+    await cover.decode();
+
+    const canvas = document.querySelector("canvas");
+    const g = canvas.getContext("2d");
+    const ink = "#1f1612", cream = "#fffaf2", paper = "#f4eee3", orange = "#ff5a1f";
+    const circle = (x, y, r, fill, stroke) => {
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      if (fill) { g.fillStyle = fill; g.fill(); }
+      if (stroke) { g.strokeStyle = stroke; g.stroke(); }
+    };
+    const text = (words, x, y, font, { align = "left", fill = ink, width } = {}) => {
+      g.font = font; g.textAlign = align; g.fillStyle = fill;
+      g.fillText(words, x, y, width);
+    };
+
+    // grid paper
+    g.fillStyle = paper;
+    g.fillRect(0, 0, 1200, 630);
+    g.strokeStyle = "rgba(31,22,18,.07)";
+    for (let x = 0; x < 1200; x += 34) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, 630); g.stroke(); }
+    for (let y = 0; y < 630; y += 34) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(1200, y + 0.5); g.stroke(); }
+
+    // the record peeking out
+    circle(1010, 318, 232, "#151110");
+    for (let r = 100; r < 226; r += 6) circle(1010, 318, r, null, "rgba(255,255,255,.07)");
+    circle(1010, 318, 80, orange);
+    circle(1010, 318, 10, paper);
+
+    // the sleeve with its name label (the same layout as the one on the site, on a 400 square)
+    const size = 500;
+    g.save();
+    g.translate(838, 318);
+    g.rotate((-6 * Math.PI) / 180);
+    g.shadowColor = "rgba(31,22,18,.3)"; g.shadowBlur = 36; g.shadowOffsetY = 18;
+    g.beginPath(); g.roundRect(-size / 2, -size / 2, size, size, 44);
+    g.fillStyle = ink; g.fill();
+    g.shadowColor = "transparent";
+    g.save(); g.clip(); g.drawImage(cover, -size / 2, -size / 2, size, size); g.restore();
+    g.lineWidth = 4; g.strokeStyle = ink; g.stroke();
+    g.scale(size / 400, size / 400);
+    g.translate(-200, -200);
+    text("VOL. 1", 30, 50, "22px Anton");
+    text("33⅓ RPM", 370, 50, "22px Anton", { align: "right" });
+    g.translate(18, 74); g.scale(0.86, 0.86);
+    g.translate(106, 66); g.rotate((-3 * Math.PI) / 180); g.translate(-106, -66);
+    g.beginPath(); g.roundRect(0, 0, 212, 132, 24);
+    g.fillStyle = cream; g.fill(); g.lineWidth = 3; g.stroke();
+    g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(8, 8, 196, 116, 17);
+    g.moveTo(8, 76); g.lineTo(204, 76); g.moveTo(142, 76); g.lineTo(142, 124); g.stroke();
+    text("Artist", 22, 25, '10px "DM Sans"');
+    text("Genre", 18, 89, '10px "DM Sans"');
+    text("Class of", 149, 89, '10px "DM Sans"');
+    text(CONTENT.name, 106, 60, "700 36px Caveat", { align: "center", width: 176 });
+    text(CONTENT.role, 76, 112, "700 20px Caveat", { align: "center", width: 120 });
+    text(CONTENT.year, 173, 112, "700 22px Caveat", { align: "center" });
+    g.restore();
+
+    // the words
+    const [first, ...rest] = CONTENT.name.toUpperCase().split(" ");
+    text("Dear visitor,", 74, 150, "700 56px Caveat", { fill: "#bf3a05" });
+    text(first, 70, 320, "170px Anton", { width: 470 });
+    text(rest.join(" "), 70, 488, "170px Anton", { width: 470 });
+    text(`${CONTENT.role} · Class of ${CONTENT.year}`, 74, 552, '700 28px "DM Sans"', { width: 490 });
+
+    document.querySelector("#save").href = canvas.toDataURL("image/jpeg", 0.9);
+  </script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+/* The sleeve, the record sliding out and the About screen. */
+
+.track {
+  position: relative;
+  height: calc(var(--track, 460vh) + var(--spill, 0px));
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  border-radius: 0 0 var(--r) var(--r);
+  background-color: var(--paper);
+  background-image: var(--grid-paper);
+  background-size: 28px 28px;
+}
+
+.hero {
+  position: absolute;
+  left: clamp(20px, 6vw, 96px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+}
+
+.hero .hello {
+  font-size: clamp(22px, 2.6vw, 36px);
+  color: var(--orange-ink);
+  rotate: -4deg;
+}
+
+.hero h1 {
+  font: 400 clamp(60px, 11vw, 168px)/.92 var(--display);
+  text-transform: uppercase;
+  margin: 8px 0 14px;
+}
+
+.hero h1 span {
+  display: block;
+}
+
+.hero .sub {
+  font-size: clamp(16px, 1.5vw, 21px);
+  max-width: 32vw;
+  line-height: 1.45;
+}
+
+.hero .pill {
+  margin-top: 24px;
+}
+
+.hero small {
+  display: block;
+  margin-top: 14px;
+  font-size: 12px;
+  opacity: .65;
+}
+
+.sleeve,
+.disc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  will-change: transform;
+}
+
+.disc {
+  width: calc(var(--s) * .94);
+  height: calc(var(--s) * .94);
+  z-index: 1;
+}
+
+.sleeve {
+  z-index: 2;
+  border-radius: 9%;
+  box-shadow: 0 24px 50px rgba(31,22,18,.28);
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.record {
+  position: relative;
+  border-radius: 50%;
+  background: #151110;
+  box-shadow: 0 14px 34px rgba(31,22,18,.3);
+}
+
+.record.disc {
+  position: absolute;
+}
+
+.record .spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--grooves);
+}
+
+.record .spin svg {
+  position: absolute;
+  left: 32%;
+  top: 32%;
+  width: 36%;
+  height: 36%;
+}
+
+.record::after {
+  /* light sheen that stays still while the disc turns */
+  content: "";
+  position: absolute;
+  inset: 1%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.16) 13%, transparent 19% 56%, rgba(255,255,255,.12) 63%, transparent 70%);
+  -webkit-mask: radial-gradient(circle, transparent 0 25%, #000 26%);
+  mask: radial-gradient(circle, transparent 0 25%, #000 26%);
+}
+
+.sticker {
+  position: absolute;
+  width: clamp(44px, 6vw, 82px);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.sticker svg {
+  display: block;
+  width: 100%;
+  animation: bob 7s ease-in-out infinite;
+  filter: drop-shadow(0 4px 0 rgba(31,22,18,.18));
+}
+
+.sticker[data-sticker="note"] {
+  right: 6%;
+  top: 15%;
+}
+
+.sticker[data-sticker="phones"] {
+  left: 43%;
+  top: 14%;
+}
+
+.sticker[data-sticker="phones"] svg {
+  animation-delay: -2.27s;
+}
+
+.sticker[data-sticker="star"] {
+  left: 40%;
+  bottom: 7%;
+}
+
+.sticker[data-sticker="star"] svg {
+  animation-delay: -4.55s;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-10px) rotate(7deg);
+  }
+}
+
+.reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: var(--orange);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px var(--gap);
+  visibility: hidden;
+}
+
+.notes {
+  flex: none;
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 44px);
+  align-items: center;
+  max-width: 1100px;
+  width: 100%;
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: var(--r);
+  padding: clamp(18px, 3vw, 40px);
+  box-shadow: 0 10px 0 var(--ink);
+}
+
+.notes figure {
+  aspect-ratio: 4 / 3;
+  border: 3px solid var(--ink);
+  border-radius: calc(var(--r) - 12px);
+  overflow: hidden;
+  rotate: -2deg;
+}
+
+.notes img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notes .hand {
+  font-size: clamp(24px, 2.6vw, 34px);
+  color: var(--orange-ink);
+  rotate: -3deg;
+}
+
+.notes h2 {
+  font-size: clamp(44px, 5.4vw, 80px);
+  line-height: 1.12;
+  padding-top: .08em;
+  margin: .1em 0 8px;
+}
+
+#aboutText {
+  display: grid;
+  gap: 10px;
+  font-size: clamp(14px, 1.25vw, 17px);
+  line-height: 1.55;
+}
+
+#aboutText p:first-child {
+  font-weight: 700;
+}
+
+.notes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  list-style: none;
+}
+
+.notes li {
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .notes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    max-width: 620px;
+  }
+
+  .notes figure {
+    aspect-ratio: auto;
+    height: min(22svh, 300px);
+  }
+
+  .notes img {
+    object-position: 50% 20%;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .hero {
+    top: 80px;
+    transform: none;
+    right: 20px;
+  }
+
+  .hero h1 {
+    font-size: clamp(52px, 17vw, 130px);
+    margin-top: .16em;
+  }
+
+  .hero .sub {
+    max-width: 30em;
+  }
+
+  .hero .pill {
+    margin-top: 14px;
+  }
+
+  .hero small {
+    display: none;
+  }
+
+  .sticker[data-sticker="note"] {
+    top: 12%;
+    right: 6%;
+  }
+
+  .sticker[data-sticker="phones"] {
+    top: 22%;
+    left: auto;
+    right: 14%;
+  }
+}
+
+@media (max-width: 760px) {
+  .track {
+    --track: 370vh;
+  }
+
+  .notes {
+    padding: 16px;
+  }
+
+  .notes figure {
+    height: min(21svh, 240px);
+  }
+
+  .notes h2 {
+    font-size: 40px;
+    margin-bottom: 4px;
+  }
+
+  .notes .hand {
+    font-size: 22px;
+  }
+
+  #aboutText {
+    font-size: 14px;
+    line-height: 1.5;
+    gap: 8px;
+  }
+
+  .notes ul {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 1000px) and (max-aspect-ratio: 1/1) {
+  .hero {
+    top: 36px;
+  }
+
+  .sticker[data-sticker="note"] {
+    top: 4%;
+  }
+
+  .sticker[data-sticker="phones"] {
+    top: 13%;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+  /* on short phones the sleeve sits higher, so the star would cover its label */
+  .sticker[data-sticker="star"] {
+    display: none;
+  }
+}

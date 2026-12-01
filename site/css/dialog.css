@@ -1,0 +1,201 @@
+/* A project's liner notes. */
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog {
+  margin: auto;
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  color: var(--ink);
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: var(--r);
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(31,22,18,.72);
+}
+
+.sheet header {
+  position: relative;
+  background: var(--bg);
+  padding: clamp(24px, 4vw, 44px);
+  border-bottom: 3px solid var(--ink);
+  display: grid;
+  gap: 10px;
+}
+
+.sheet .close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.sheet .thumb {
+  width: clamp(96px, 20vw, 150px);
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  overflow: hidden;
+  rotate: -3deg;
+}
+
+.sheet .hand {
+  font-size: 28px;
+}
+
+.sheet h2 {
+  font-size: clamp(38px, 6vw, 68px);
+}
+
+.sheet .meta {
+  font: 700 12px var(--body);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.sheet header p:last-child {
+  line-height: 1.55;
+}
+
+.sheet .body {
+  padding: clamp(22px, 4vw, 44px);
+  display: grid;
+  gap: 14px;
+  line-height: 1.6;
+}
+
+.sheet .body h3 {
+  margin-top: 14px;
+}
+
+.clues,
+.evidence,
+.stack {
+  list-style: none;
+}
+
+.clues {
+  display: grid;
+  gap: 8px;
+}
+
+.clues li {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 10px;
+  border: 2px solid rgba(31,22,18,.18);
+  border-radius: 24px;
+  padding: 16px 20px;
+}
+
+.clues li > span {
+  font: 400 22px/1.2 var(--display);
+  color: var(--orange-ink);
+}
+
+.evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.evidence li {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  padding: 16px 18px;
+}
+
+.evidence span {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.evidence strong {
+  font: 400 24px/1.15 var(--display);
+}
+
+.sheet figure {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  margin-top: 6px;
+}
+
+.sheet img {
+  display: block;
+  max-width: 100%;
+  max-height: 520px;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+}
+
+.sheet figcaption {
+  font-size: 13px;
+  opacity: .75;
+}
+
+blockquote {
+  background: var(--pink);
+  border-radius: 24px;
+  padding: 18px 22px;
+  font-weight: 700;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stack li {
+  font-size: 13px;
+  font-weight: 600;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+@media (max-width: 600px) {
+  /* project notes fill the whole phone screen instead of floating as a card */
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    scrollbar-width: none;
+  }
+
+  dialog::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sheet .close {
+    position: fixed;
+    z-index: 5;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .sheet header {
+    padding: 22px 18px;
+  }
+
+  .sheet .body {
+    padding: 20px 18px 40px;
+  }
+}

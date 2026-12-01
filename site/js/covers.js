@@ -1,6 +1,8 @@
-// Original sleeve artwork for each project, drawn in code. Each cover pictures what the project does.
-const COVERS = (() => {
-  const ink = "#1f1612", cream = "#fffaf2", orange = "#ff5a1f", blue = "#4a9bff";
+// Sleeve artwork for each project, drawn in code. Each cover pictures what the project does.
+import { INK, esc } from "./utils.js";
+
+export const COVERS = (() => {
+  const ink = INK, cream = "#fffaf2", orange = "#ff5a1f", blue = "#4a9bff";
   const green = "#4fd39a", yellow = "#ffd23f", pink = "#f8bfc6";
   const line = `stroke="${ink}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
   const many = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join("");
@@ -128,13 +130,6 @@ const COVERS = (() => {
     <rect width="400" height="400" fill="${p.colour}"/>
     ${many(5, (i) => `<circle cx="200" cy="200" r="${170 - i * 34}" fill="${[cream, blue, yellow, pink, ink][i]}" ${line}/>`)}`;
 
-  // background of each sleeve, so the artwork can shrink to make room for the title
-  const paper = {
-    "chandra-psf": green, "study-copilot": blue, "dev-team-setup": yellow, "recall-prediction": pink,
-    "reachinbox-scheduler": orange, nextup: green, queuedup: yellow, fedlearn: ink,
-  };
-
-  const escape = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   // long titles break onto two lines, at the first space
   const lines = (title) => (title.length > 15 && title.includes(" ")
     ? [title.slice(0, title.indexOf(" ")), title.slice(title.indexOf(" ") + 1)]
@@ -143,16 +138,16 @@ const COVERS = (() => {
   return (p, n = 0) => {
     const title = lines(p.title);
     const two = title.length > 1;
-    const bg = paper[p.slug] || p.colour;
+    const bg = p.colour;
     const text = bg === ink ? cream : ink;
     const scale = two ? 0.68 : 0.73;
     const type = `font-family="Anton, Impact, sans-serif" fill="${text}"`;
-    return `<svg class="sleeve-art" viewBox="0 0 400 400" role="img" aria-label="${escape(p.title)} cover">
+    return `<svg class="sleeve-art" viewBox="0 0 400 400" role="img" aria-label="${esc(p.title)} cover">
       <rect width="400" height="400" fill="${bg}"/>
       <g transform="translate(${200 - 200 * scale} ${two ? 106 : 82}) scale(${scale})">${(art[p.slug] || fallback)(p)}</g>
-      ${title.map((t, i) => `<text x="200" y="${(two ? 52 : 62) + i * 44}" text-anchor="middle" font-size="${two ? 40 : 48}" ${type}>${escape(t.toUpperCase())}</text>`).join("")}
+      ${title.map((t, i) => `<text x="200" y="${(two ? 52 : 62) + i * 44}" text-anchor="middle" font-size="${two ? 40 : 48}" ${type}>${esc(t.toUpperCase())}</text>`).join("")}
       <text x="26" y="380" font-size="18" ${type}>VOL. ${n + 1}</text>
-      <text x="374" y="380" text-anchor="end" font-size="18" ${type}>${escape(p.year)}</text>
+      <text x="374" y="380" text-anchor="end" font-size="18" ${type}>${esc(p.year)}</text>
     </svg>`;
   };
 })();

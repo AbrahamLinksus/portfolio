@@ -1,13 +1,16 @@
-// Off duty: a record with one coloured section per activity. Spin it, and the stylus plays
-// whichever section stops at the top. The photo only appears on the card beside it.
+// Off duty: a record with one coloured section per activity. Spin it, and the stylus plays whichever section stops at the top.
+import { CONTENT } from "../content.js";
+import { calm, esc } from "./utils.js";
+
+// rolls the record in as the section scrolls into view, then plays the first section
+export let rollRecord;
+
 (() => {
   const list = CONTENT.activities;
   const slice = 360 / list.length;
   const section = document.getElementById("offduty");
   const disc = document.getElementById("spinner");
   const card = document.getElementById("liner");
-  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- draw the record ---------- */
   const C = 300; // centre
@@ -70,7 +73,7 @@
       el.style.transform = away ? `rotate(${away * 360}deg)` : "";
     });
   }
-  window.offdutyRoll = (p) => {
+  rollRecord = (p) => {
     if (landed) return;
     roll(p);
     if (p >= 1) goTo(0); // the needle drops and the first section plays

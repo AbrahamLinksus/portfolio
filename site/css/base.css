@@ -1,0 +1,227 @@
+/* Colours, type and the pieces every section shares. */
+
+/*
+ * Screen sizes used across these files:
+ *   600px   phone: the notes dialog fills the screen (js: PHONE_MAX)
+ *   760px   phone layout
+ *   900px   one column (js: WIDE_MIN is 901)
+ *   1000px  the navbar moves to the bottom and gets a Menu button (js: BAR_MIN is 1001)
+ */
+
+:root {
+  --paper: #f4eee3;
+  --card: #fffaf2;
+  --ink: #1f1612;
+  --orange: #ff5a1f;
+  --orange-ink: #bf3a05; /* orange that stays readable as text on cream */
+  --yellow: #ffd23f;
+  --blue: #4a9bff;
+  --green: #4fd39a;
+  --pink: #f8bfc6;
+  --display: "Anton", "Arial Narrow", Impact, sans-serif;
+  --hand: "Caveat", "Segoe Print", cursive;
+  --body: "DM Sans", "Segoe UI", sans-serif;
+  --r: clamp(22px, 3vw, 40px); /* big rounded corners */
+  --gap: clamp(8px, 1.2vw, 16px);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --grid-paper: linear-gradient(rgba(31,22,18,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(31,22,18,.06) 1px, transparent 1px);
+  --grooves: repeating-radial-gradient(circle, #141010 0 2px, #2a221f 2.6px 3.2px, #141010 4px 5px);
+  --s: 400px; /* sleeve size, set by JavaScript */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--ink);
+  color: var(--ink);
+  font-family: var(--body);
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+}
+
+/* things that start off enlarged or off to one side must not widen the page: phones would
+   zoom the layout out around them, pushing the bottom bar off the screen */
+main {
+  overflow-x: clip;
+}
+
+h2 {
+  font: 400 clamp(46px, 7.5vw, 108px)/.98 var(--display);
+  text-transform: uppercase;
+}
+
+h3 {
+  font: 400 clamp(26px, 2.6vw, 38px)/1.05 var(--display);
+  text-transform: uppercase;
+}
+
+.hand {
+  font-family: var(--hand);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.kicker {
+  font-size: clamp(24px, 2.4vw, 32px);
+  color: var(--orange-ink);
+  rotate: -3deg;
+}
+
+.kicker + h2 {
+  margin-top: .12em;
+  padding-top: .08em;
+  line-height: 1.12;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* paper grain */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: .2;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 13px var(--body);
+  color: var(--ink);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 10px 17px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: transform 0.26s, background 0.26s, color 0.26s;
+}
+
+.pill:hover {
+  transform: translateY(-2px);
+}
+
+.pill.big {
+  font-size: 15px;
+  padding: 14px 28px;
+  min-height: 52px;
+}
+
+.pill.solid {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pill:disabled {
+  opacity: .6;
+  cursor: progress;
+}
+
+.round {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  font: 400 24px/1 var(--body);
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.88s var(--spring);
+}
+
+.round:hover {
+  transform: rotate(90deg);
+}
+
+.panel {
+  margin: var(--gap);
+  border-radius: var(--r);
+  padding: clamp(76px, 6.5vw, 90px) clamp(16px, 5vw, 80px) clamp(44px, 6vw, 90px);
+}
+
+.card {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: var(--r);
+}
+
+.heading {
+  margin-bottom: clamp(26px, 3vw, 44px);
+}
+
+.lede {
+  margin-top: 12px;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.5;
+  max-width: 34em;
+}
+
+.tag {
+  display: inline-block;
+  font: 700 12px var(--body);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.round.flat:hover {
+  transform: scale(1.1);
+  background: var(--yellow);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .panel {
+    padding: 36px 14px 32px;
+  }
+
+  .heading {
+    margin-bottom: 20px;
+  }
+
+  .panel h2 {
+    font-size: clamp(40px, 12.5vw, 60px);
+  }
+
+  .lede {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

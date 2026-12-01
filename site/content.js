@@ -1,10 +1,14 @@
-// All the words on the site live here (carried over from the previous portfolio).
-const CONTENT = {
+// All the words on the site live here.
+// The page title, description and link preview are also written in index.html, because
+// search engines and chat apps read them without running any script.
+//
+// projects[].colour is the sleeve colour. "accent" is only for a dark sleeve: the light
+// colour used behind text. roles[].title is the full name shown on the skill map.
+export const CONTENT = {
   "name": "Jake Roberts",
   "role": "Software Engineer",
   "year": "2027",
   "tagline": "I build software and write up how I made it: the problem, the decisions, and what I'd do differently.",
-  "description": "Jake Roberts: Computer Science student at SRM IST (class of 2027) building software, AI and data tools.",
   "about": [
     "Hi, I'm Jake Roberts. I'm a Computer Science student at SRM Institute of Science and Technology, Chennai (class of 2027), working toward a career in software, AI or data.",
     "What hooked me was the structure of a programming language itself: low-level enough to control the machine, high-level enough to think in. I have been working my way up and down that ladder ever since.",
@@ -21,21 +25,27 @@ const CONTENT = {
       "colour": "#ff5a1f",
       "figure": "2,000",
       "project": "reachinbox-scheduler",
-      "line": "emails in a load test, none lost or sent twice."
+      "line": "emails in a load test, none lost or sent twice.",
+      "id": "swe",
+      "title": "Software Engineer"
     },
     {
       "role": "AI",
       "colour": "#4a9bff",
       "figure": "95.3%",
       "project": "study-copilot",
-      "line": "of time-sensitive questions answered correctly, up from 67.2%."
+      "line": "of time-sensitive questions answered correctly, up from 67.2%.",
+      "id": "ai",
+      "title": "AI Engineer"
     },
     {
       "role": "Data",
       "colour": "#ffd23f",
       "figure": "12.85M",
       "project": "recall-prediction",
-      "line": "review logs processed, lifting AUC from 0.583 to 0.652."
+      "line": "review logs processed, lifting AUC from 0.583 to 0.652.",
+      "id": "data",
+      "title": "Data Scientist"
     }
   ],
   "projects": [
@@ -62,7 +72,6 @@ const CONTENT = {
       "repo": "https://github.com/AbrahamLinksus/chandra-psf",
       "live": "",
       "colour": "#4fd39a",
-      "letter": "C",
       "story": "A two-wheeler dealership with several branches ran its post-service questionnaire on paper and in Excel. I built a mobile-first web app to replace it: support staff enter a job card, send a single-use link on WhatsApp, and the customer answers a short form. Admins get a dashboard, an alert queue and an audit log.",
       "clues": [
         {
@@ -125,7 +134,6 @@ const CONTENT = {
       "repo": "https://github.com/AbrahamLinksus/Study_copilot",
       "live": "",
       "colour": "#4a9bff",
-      "letter": "S",
       "story": "Coursework changes over a term. Week-10 slides replace week-2 notes, and deadlines pass. Plain vector search ignores all of that: it returns whatever is most similar, even when it is out of date. I wanted an assistant that knows what is current, and can turn it into a study plan on my calendar.",
       "clues": [
         {
@@ -186,7 +194,6 @@ const CONTENT = {
       "repo": "https://github.com/AbrahamLinksus/dev-team-setup",
       "live": "",
       "colour": "#ffd23f",
-      "letter": "D",
       "story": "Asking one AI session to build an app works for small things, then falls apart: it forgets earlier decisions, edits files it shouldn't, and you only find out at the end. I wanted the opposite. Type one line, answer a few questions, and approve every step while a team of agents does the work.",
       "clues": [
         {
@@ -256,8 +263,7 @@ const CONTENT = {
       ],
       "repo": "https://github.com/AbrahamLinksus/recallPrediction",
       "live": "",
-      "colour": "#ffd23f",
-      "letter": "P",
+      "colour": "#f8bfc6",
       "story": "A spaced-repetition app shows you a word again right before you would forget it. To do that it needs the exact chance that you still remember, not just a ranking of which words are harder. A model that ranks well but gets the probability slightly wrong sends every review at the wrong time.",
       "clues": [
         {
@@ -325,8 +331,7 @@ const CONTENT = {
       ],
       "repo": "https://github.com/AbrahamLinksus/reachinbox-scheduler",
       "live": "https://reachinbox-scheduler-dusky.vercel.app",
-      "colour": "#f8bfc6",
-      "letter": "R",
+      "colour": "#ff5a1f",
       "story": "Scheduling campaign emails sounds simple until things go wrong. A server restarts mid-send, two workers grab the same job, or a sender goes over its hourly limit and gets blocked. The brief was a scheduler with a dashboard in 48 hours. I set a harder goal: no email is ever dropped or sent twice, whatever crashes.",
       "clues": [
         {
@@ -388,8 +393,7 @@ const CONTENT = {
       ],
       "repo": "https://github.com/AbrahamLinksus/nextup",
       "live": "",
-      "colour": "#ff5a1f",
-      "letter": "N",
+      "colour": "#4fd39a",
       "story": "Most AI agent demos happily do things. I wanted an assistant that knows the difference between what it may do on its own and what it has to ask about. It reads my Notion pages and Gmail, works out what needs doing, and either does it or hands me a ready-made draft.",
       "clues": [
         {
@@ -449,8 +453,7 @@ const CONTENT = {
       ],
       "repo": "https://github.com/AbrahamLinksus/queuedup_v2",
       "live": "",
-      "colour": "#4fd39a",
-      "letter": "Q",
+      "colour": "#ffd23f",
       "story": "Flashcard apps assume a card is a question and an answer. I wanted a spaced-repetition system where anything you can be graded on can be a card, with a scheduler solid enough to build on.",
       "clues": [
         {
@@ -505,8 +508,8 @@ const CONTENT = {
       ],
       "repo": "https://github.com/AbrahamLinksus/fedLearn",
       "live": "",
-      "colour": "#f8bfc6",
-      "letter": "F",
+      "colour": "#1f1612",
+      "accent": "#f8bfc6",
       "story": "Federated learning trains a shared model without collecting anyone's raw data. Each device trains locally and sends only its updates. The catch: a compromised device can send poisoned updates and quietly wreck the model. I built a simulation to explore how a server can learn whom to trust.",
       "clues": [
         {
@@ -569,7 +572,6 @@ const CONTENT = {
   "skillGroups": [
     {
       "title": "Languages",
-      "short": "Languages",
       "colour": "#ff8a5c",
       "pun": "Fluent in several. Also fluent in error messages.",
       "skills": [
@@ -605,7 +607,6 @@ const CONTENT = {
     },
     {
       "title": "Web & backend",
-      "short": "Web",
       "colour": "#8cc0ff",
       "pun": "From the button you click to the server that answers.",
       "skills": [
@@ -645,7 +646,6 @@ const CONTENT = {
     },
     {
       "title": "AI & machine learning",
-      "short": "AI & ML",
       "colour": "#8fe3c0",
       "pun": "Models, measured honestly.",
       "skills": [
@@ -701,7 +701,6 @@ const CONTENT = {
     },
     {
       "title": "Data & databases",
-      "short": "Data",
       "colour": "#ffd23f",
       "pun": "Where the data lives, and how it gets around.",
       "skills": [
@@ -741,7 +740,6 @@ const CONTENT = {
     },
     {
       "title": "Engineering & DevOps",
-      "short": "DevOps",
       "colour": "#f8a8c0",
       "pun": "The parts nobody sees until they break.",
       "skills": [
@@ -793,7 +791,6 @@ const CONTENT = {
     },
     {
       "title": "CS fundamentals",
-      "short": "CS core",
       "colour": "#c3b0f0",
       "pun": "Below the abstractions, where the real fun is.",
       "skills": [

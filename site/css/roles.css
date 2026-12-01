@@ -1,0 +1,145 @@
+/* The three role posters. */
+
+/* roles: posters */
+.roles {
+  background-color: var(--paper);
+  background-image: var(--grid-paper);
+  background-size: 28px 28px;
+}
+
+.posters {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--gap);
+}
+
+.poster {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: var(--r);
+  padding: clamp(16px, 2vw, 30px);
+  transition: transform 0.35s, box-shadow 0.35s, background 0.44s;
+}
+
+.poster > span,
+.poster .role,
+.poster .figure,
+.poster .proof {
+  display: block;
+}
+
+.poster:hover,
+.poster:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 0 var(--ink);
+  background: var(--c);
+}
+
+.poster:first-child {
+  grid-row: span 2;
+  background: var(--c);
+}
+
+.poster .role {
+  font: 400 clamp(28px, 3.4vw, 54px)/1.08 var(--display);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.poster:first-child .role {
+  font-size: clamp(40px, 5.4vw, 86px);
+}
+
+.poster .tag {
+  background: var(--c);
+}
+
+.poster:first-child .tag,
+.poster:hover .tag,
+.poster:focus-visible .tag {
+  background: var(--card);
+}
+
+.thumb-art {
+  display: block;
+  flex: none;
+  width: clamp(76px, 8.4vw, 124px);
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  overflow: hidden;
+  rotate: 5deg;
+}
+
+.poster:first-child .thumb-art {
+  width: clamp(96px, 13vw, 190px);
+  border-radius: 30px;
+}
+
+.poster .figure {
+  font: 400 clamp(44px, 4.4vw, 68px)/1.1 var(--display);
+}
+
+.poster:first-child .figure {
+  font-size: clamp(72px, 9vw, 150px);
+}
+
+.poster .proof {
+  line-height: 1.5;
+  font-size: 16px;
+}
+
+@media (max-width: 900px) {
+  .posters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .poster:first-child {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  /* roles */
+  .poster {
+    padding: 16px;
+    gap: 8px;
+    border-radius: 26px;
+  }
+
+  .poster .role,
+  .poster:first-child .role {
+    font-size: clamp(30px, 9vw, 44px);
+    margin-bottom: 8px;
+  }
+
+  .poster .tag {
+    font-size: 12px;
+  }
+
+  .thumb-art,
+  .poster:first-child .thumb-art {
+    width: 76px;
+    border-radius: 20px;
+  }
+
+  .poster .figure {
+    font-size: 48px;
+  }
+
+  .poster:first-child .figure {
+    font-size: 64px;
+  }
+
+  .poster .proof {
+    font-size: 14.5px;
+  }
+}
