@@ -1,7 +1,7 @@
 // The skill map: a rotatable "brain" of skills. The tracklist picks which group of neurons lights up.
 import { CONTENT } from "../content.js";
 import { CORTEX_DATA } from "./cortex-data.js";
-import { $, $$, ROMAN, calm, esc } from "./utils.js";
+import { $, $$, ROMAN, calm, esc, handheld } from "./utils.js";
 
 // moves the neurons between scattered (0) and in place (1) as the section scrolls in
 export let gatherNeurons;
@@ -112,7 +112,9 @@ export let gatherNeurons;
   let W = 0, H = 0;
   const HOME = { yaw: 0.22, pitch: -0.24 };
   const cam = { ...HOME }, vel = { yaw: 0, pitch: 0 };
-  let aim = null, spin = !calm, signals = !calm, memories = true, dragging = false;
+  // on phones the map rests until it is dragged, or Spin or Signals is switched on
+  const lively = !calm && !handheld;
+  let aim = null, spin = lively, signals = lively, memories = true, dragging = false;
   let pulses = [], placed = [];
   let gather = 1; // 0: neurons scattered across the box, 1: in their places
   const chance = (p, n) => noise(p[0] * 127.1 + p[1] * 311.7 + p[2] * 74.7 + n);
@@ -158,8 +160,23 @@ export let gatherNeurons;
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, radius, 0, Math.PI * 2); ctx.fill();
   };
 
+  // phones show only dots while the neurons gather, filled one colour at a time
+  function drawDots() {
+    const dots = new Map();
+    const dot = (p, colour, size) => {
+      const q = view(p), r = size * q.f;
+      if (!dots.has(colour)) dots.set(colour, new Path2D());
+      dots.get(colour).moveTo(q.x + r, q.y);
+      dots.get(colour).arc(q.x, q.y, r, 0, Math.PI * 2);
+    };
+    MEM.forEach(({ m, s }) => dot(m.p, shades[s.cat].L, 1.7));
+    S.forEach((s) => dot(s.p, shades[s.cat][s.lvl], s.memories ? 4.5 : 3.6));
+    dots.forEach((path, colour) => { ctx.fillStyle = colour; ctx.fill(path); });
+  }
+
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    if (handheld && gather < 1) return drawDots();
     const focus = hover || pinned;
     const acc = accent();
     const filtered = acc !== INK_RGB;
@@ -275,7 +292,9 @@ export let gatherNeurons;
       pulses = pulses.filter((p) => p.t < 1);
     }
     draw();
-    if (visible) wake();
+    // keep going only while something is moving
+    const gliding = !dragging && Math.abs(vel.yaw) + Math.abs(vel.pitch) > 0.0005;
+    if (visible && (spin || signals || aim || gliding)) wake();
   }
   gatherNeurons = (value) => {
     if (value === gather) return;
@@ -323,7 +342,7 @@ export let gatherNeurons;
     if (moved < 8) { const found = pick(e); pinned = found && found !== pinned ? found : null; show(pinned); }
     wake();
   });
-  canvas.addEventListener("pointercancel", () => (dragging = false));
+  canvas.addEventListener("pointercancel", () => { dragging = false; wake(); });
   canvas.addEventListener("pointerleave", () => { if (hover) { hover = null; show(pinned); wake(); } });
   canvas.addEventListener("keydown", (e) => {
     const step = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];

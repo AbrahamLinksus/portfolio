@@ -1,9 +1,11 @@
 // Scroll animations: headings are written and stamped, posters slap on, the crate fans out,
 // neurons gather and the Off duty record rolls in. Each one is aimed by the scroll position
-// but moves at its own unhurried pace. None of it runs for visitors who ask for reduced motion.
+// but moves at its own unhurried pace (phones play them once instead: see motion-phone.js).
+// None of it runs for visitors who ask for reduced motion.
 import { gatherNeurons } from "./cortex.js";
+import { playOnce } from "./motion-phone.js";
 import { rollRecord } from "./offduty.js";
-import { $, $$, WIDE_MIN, calm, clamp } from "./utils.js";
+import { $, $$, WIDE_MIN, calm, clamp, handheld } from "./utils.js";
 
 (() => {
   if (calm) return;
@@ -26,9 +28,8 @@ import { $, $$, WIDE_MIN, calm, clamp } from "./utils.js";
   const moves = [];
   const move = (target, apply) => moves.push({ target, apply, value: null });
 
-  /* ---------- 2. headings: written by hand, then stamped ---------- */
-  $$("main .kicker + h2").forEach((title) => {
-    const kicker = title.previousElementSibling;
+  // headings are split into letters, so each can be stamped on its own
+  const headings = $$("main .kicker + h2").map((title) => {
     const text = title.textContent.trim();
     title.setAttribute("aria-label", text);
     title.textContent = "";
@@ -46,6 +47,13 @@ import { $, $$, WIDE_MIN, calm, clamp } from "./utils.js";
       });
       title.append(holder);
     });
+    return { kicker: title.previousElementSibling, letters };
+  });
+
+  if (handheld) return playOnce(headings, SECONDS);
+
+  /* ---------- 2. headings: written by hand, then stamped ---------- */
+  headings.forEach(({ kicker, letters }) => {
     move(
       (vh) => entered(kicker, vh, 0.4),
       (p) => {

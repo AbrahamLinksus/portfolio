@@ -25,6 +25,7 @@ fitAbout();
 let shown = clamp(window.scrollY / trackEnd());
 let last = performance.now();
 let angle = 0;
+let drawn = ""; // what the last picture was made from
 
 function render(p, dt) {
   const vw = stage.clientWidth;
@@ -87,8 +88,13 @@ function frame(now) {
   const target = clamp(window.scrollY / trackEnd());
   shown = calm ? target : lerp(shown, target, 1 - Math.pow(0.03, dt));
   if (Math.abs(target - shown) < 0.0005) shown = target;
-  // skip the work once the opening is far above the screen
-  if (window.scrollY < track.offsetHeight) render(shown, dt);
+  // redraw only while the record is turning or something has changed, and never once the opening is far above
+  if (window.scrollY < track.offsetHeight) {
+    const turning = !calm && shown > 0.2 && shown < 0.88;
+    const picture = [shown, window.scrollY, spill, stage.clientWidth, stage.clientHeight, hero.offsetTop + hero.offsetHeight].join();
+    if (turning || picture !== drawn) render(shown, dt);
+    drawn = picture;
+  }
   requestAnimationFrame(frame);
 }
 render(shown, 0);

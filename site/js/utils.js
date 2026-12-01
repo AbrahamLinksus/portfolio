@@ -7,6 +7,8 @@ export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 export const PHONE_MAX = 600; // at or below: the phone layout of the opening
 export const WIDE_MIN = 901; // at or above: posters sit side by side
 export const BAR_MIN = 1001; // at or above: the navbar shows its section buttons
+// phones, upright or sideways, get lighter effects so scrolling stays smooth (same query in css/phone.css)
+export const handheld = window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-height: 500px)").matches;
 
 export const $ = (selector) => document.querySelector(selector);
 export const $$ = (selector) => [...document.querySelectorAll(selector)];

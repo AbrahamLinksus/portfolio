@@ -1,0 +1,41 @@
+/* Phones: lighter versions of a few effects, so scrolling stays smooth.
+   The same query is `handheld` in js/utils.js. Linked after the other stylesheets. */
+
+@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+  /* no paper grain: blending a full-screen layer is costly on small graphics chips */
+  body::after {
+    display: none;
+  }
+
+  /* a nearly solid navbar instead of a frosted one */
+  .top::before {
+    background: rgba(255, 250, 242, .95);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* the stickers' boxes sway, so their drawings are not redrawn on every frame */
+  .sticker {
+    animation: bob 7s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .sticker svg {
+    animation: none;
+  }
+
+  .sticker[data-sticker="phones"] {
+    animation-delay: -2.27s;
+  }
+
+  .sticker[data-sticker="star"] {
+    animation-delay: -4.55s;
+  }
+
+  /* the opening's moving parts each get their own layer */
+  .stage .record .spin,
+  .hero,
+  .notes {
+    will-change: transform, opacity;
+  }
+}
