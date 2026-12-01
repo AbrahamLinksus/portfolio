@@ -8,7 +8,7 @@
 
 /* off duty: one record to spin */
 .panel.offduty {
-  overflow: clip; /* not "hidden": the scroll animations inside have to follow the page */
+  overflow: clip;
   padding-block: 76px 26px;
 }
 

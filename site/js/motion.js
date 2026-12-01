@@ -9,9 +9,6 @@ import { $, $$, BAR_MIN, WIDE_MIN, calm, clamp } from "./utils.js";
 (() => {
   if (calm) return;
 
-  // newer browsers can tie an animation to the scroll themselves, which stays smooth on phones
-  const tied = typeof window.ViewTimeline === "function" && "rangeStart" in Animation.prototype;
-
   /* ---------- how much of a card is on the screen, from 0 to 1 ---------- */
   // phones and tablets keep the navbar along the bottom, so there a card is only in view above it
   const bar = $(".top");
@@ -46,18 +43,15 @@ import { $, $$, BAR_MIN, WIDE_MIN, calm, clamp } from "./utils.js";
 
   // Ties animations to `subject` coming into view. Each part is
   // [element, starting look, start, end, final look]; the element's own look is the usual end.
+  // The animations stay paused and the script moves them along, which behaves the same in every
+  // browser. (Browsers' own scroll timelines did not hold up on phones.)
   function animate(subject, parts) {
-    const timeline = tied && new ViewTimeline({ subject, inset: [CSS.px(0), CSS.px(under)] });
     const animations = parts.map(([el, from, start = 0, end = 1, to = {}]) => {
-      const options = tied
-        ? { timeline, rangeStart: `entry ${start * 100}%`, rangeEnd: `entry ${end * 100}%` }
-        : { duration: 1000 };
-      const animation = el.animate([from, to], { ...options, fill: "backwards" });
-      if (!tied) animation.pause();
+      const animation = el.animate([from, to], { duration: 1000, fill: "backwards" });
+      animation.pause();
       return { animation, start, end };
     });
-    // elsewhere the script moves each animation along by hand
-    const stop = tied ? () => {} : follow(subject, (p) => animations.forEach(({ animation, start, end }) =>
+    const stop = follow(subject, (p) => animations.forEach(({ animation, start, end }) =>
       (animation.currentTime = clamp((p - start) / (end - start)) * 1000)));
     return () => {
       stop();

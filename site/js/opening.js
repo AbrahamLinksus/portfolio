@@ -1,5 +1,5 @@
 // The opening: the sleeve slides, the record comes out and its label becomes the About screen.
-import { $, $$, PHONE_MAX, clamp, ease, lerp } from "./utils.js";
+import { $, $$, PHONE_MAX, calm, clamp, ease, lerp } from "./utils.js";
 
 const ramp = (p, from, to) => ease(clamp((p - from) / (to - from)));
 
@@ -22,9 +22,12 @@ function fitAbout() {
 new ResizeObserver(fitAbout).observe(notes);
 new ResizeObserver(fitAbout).observe(stage);
 fitAbout();
+let shown = clamp(window.scrollY / trackEnd());
+let last = performance.now();
+let angle = 0;
 let drawn = ""; // what the last picture was made from
 
-function render(p) {
+function render(p, dt) {
   const vw = stage.clientWidth;
   const vh = stage.clientHeight;
   const portrait = vw <= vh;
@@ -65,7 +68,8 @@ function render(p) {
 
   const D = S * 0.94;
   disc.style.transform = `translate(${rx - D / 2}px, ${ry - D / 2}px) scale(${scale * zoom})`;
-  disc.firstElementChild.style.transform = `rotate(${p * 540}deg)`;
+  if (!calm) angle += dt * 120 * t2 * (1 - t5);
+  disc.firstElementChild.style.transform = `rotate(${angle + p * 540}deg)`;
 
   const labelR = 0.18 * D * scale * zoom;
   reveal.style.visibility = t5 > 0 ? "visible" : "hidden";
@@ -78,16 +82,23 @@ function render(p) {
   $$(".sticker").forEach((s) => (s.style.opacity = 1 - (portrait ? t1 : t3)));
 }
 
-// the picture is set by the scroll position alone, so nothing moves while the page is still
-function frame() {
-  // redraw only when something has changed, and never once the opening is far above
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const target = clamp(window.scrollY / trackEnd());
+  shown = calm ? target : lerp(shown, target, 1 - Math.pow(0.03, dt));
+  if (Math.abs(target - shown) < 0.0005) shown = target;
+  // redraw only while the record is turning or something has changed, and never once the opening is far above
   if (window.scrollY < track.offsetHeight) {
-    const p = clamp(window.scrollY / trackEnd());
-    const picture = [p, window.scrollY, spill, stage.clientWidth, stage.clientHeight, hero.offsetTop + hero.offsetHeight].join();
-    if (picture !== drawn) render(p);
+    const turning = !calm && shown > 0.2 && shown < 0.88;
+    const picture = [shown, window.scrollY, spill, stage.clientWidth, stage.clientHeight, hero.offsetTop + hero.offsetHeight].join();
+    if (turning || picture !== drawn) render(shown, dt);
     drawn = picture;
   }
   requestAnimationFrame(frame);
 }
-render(clamp(window.scrollY / trackEnd()));
+render(shown, 0);
 requestAnimationFrame(frame);
+
+// jump straight to the finished About screen
+export const showFinished = () => render((shown = 1), 0);
