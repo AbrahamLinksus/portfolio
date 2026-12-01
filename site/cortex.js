@@ -232,7 +232,7 @@
     regs.sort((a, b) => b.q.z - a.q.z).forEach(({ r, q }) => {
       const size = Math.max(0.88, Math.min(1.08, q.f));
       ctx.globalAlpha = regionLit(r.k) ? Math.max(0.45, Math.min(1, (q.f - 0.72) * 2.6)) : 0.2;
-      ctx.globalAlpha *= gather * gather; // names appear as the neurons arrive
+      ctx.globalAlpha *= 0.35 + 0.65 * gather * gather; // names sharpen as the neurons arrive
       ctx.font = `400 ${Math.round((W < 560 ? 12 : 17) * size)}px Anton, Impact, sans-serif`;
       ctx.lineWidth = 5; ctx.strokeStyle = "rgba(244,238,227,.94)";
       const label = r.name.toUpperCase(), width = ctx.measureText(label).width;

@@ -48,12 +48,15 @@
     move(
       (vh) => entered(kicker, vh, 0.4),
       (p) => {
-        kicker.style.clipPath = p < 1 ? `inset(-30% ${100 - part(p, 0, 0.45) * 106}% -30% -6%)` : "";
+        // the line starts faint and is inked in from the left
+        const inked = part(p, 0, 0.45) * 112 - 12;
+        const brush = p < 1 ? `linear-gradient(90deg, #000 ${inked}%, rgba(0,0,0,.3) ${inked + 12}%)` : "";
+        kicker.style.maskImage = kicker.style.webkitMaskImage = brush;
         const gap = 0.4 / letters.length;
         letters.forEach((letter, i) => {
           const t = part(p, 0.4 + i * gap, 0.6 + i * gap);
-          letter.style.opacity = p < 1 ? clamp(t * 2.5) : "";
-          letter.style.scale = p < 1 ? 1.9 - 0.9 * out(t) : "";
+          letter.style.opacity = p < 1 ? 0.3 + 0.7 * clamp(t * 2.5) : "";
+          letter.style.scale = p < 1 ? 1.28 - 0.28 * out(t) : "";
         });
       }
     );
@@ -67,9 +70,9 @@
       (vh) => (window.innerWidth > 900 ? part(entered(roles, vh, 0.55), i * 0.18, i * 0.18 + 0.64) : entered(el, vh, 0.35)),
       (t) => {
         const done = t >= 1;
-        el.style.opacity = done ? "" : clamp(t * 3);
-        el.style.scale = done ? "" : 1.4 - 0.4 * back(t);
-        el.style.rotate = done ? "" : `${[-13, 11, -9][i % 3] * (1 - back(t))}deg`;
+        el.style.opacity = done ? "" : 0.45 + 0.55 * clamp(t * 2);
+        el.style.scale = done ? "" : 1.16 - 0.16 * back(t);
+        el.style.rotate = done ? "" : `${[-8, 7, -6][i % 3] * (1 - back(t))}deg`;
       }
     );
   });
@@ -92,8 +95,8 @@
     (vh) => entered($("#tracks"), vh, 0.6),
     (p) => tracks.forEach((el, i) => {
       const t = out(part(p, i * 0.08, i * 0.08 + 0.5));
-      el.style.opacity = t < 1 ? t : "";
-      el.style.translate = t < 1 ? `${(t - 1) * 60}% 0` : "";
+      el.style.opacity = t < 1 ? 0.35 + 0.65 * t : "";
+      el.style.translate = t < 1 ? `${(t - 1) * 30}% 0` : "";
     })
   );
   move((vh) => entered($("#brain"), vh, 0.7), (p) => window.cortexGather?.(out(p)));
