@@ -1,6 +1,6 @@
 // Getting around: the full-page menu, when the navbar shows, and unhurried scrolling to a section.
 import { SECTIONS } from "./sections-list.js";
-import { showFinished, spill, trackEnd } from "./opening.js";
+import { spill, trackEnd } from "./opening.js";
 import { $, $$, BAR_MIN, calm, clamp, ease, lerp } from "./utils.js";
 
 const toggle = $("#toggle");
@@ -80,9 +80,6 @@ $("#play").addEventListener("click", () => goTo("about"));
 // open straight at a section when the address ends in #section
 window.addEventListener("load", () => {
   const id = location.hash.slice(1);
-  if (id === "about") {
-    window.scrollTo({ top: trackEnd(), behavior: "instant" });
-    showFinished();
-  }
+  if (id === "about") window.scrollTo({ top: trackEnd(), behavior: "instant" });
   else if (id && document.getElementById(id)) document.getElementById(id).scrollIntoView({ behavior: "instant" });
 });
