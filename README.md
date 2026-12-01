@@ -30,7 +30,8 @@ Shared helpers and the screen widths the scripts use are in `site/js/utils.js`.
 ## Things to know
 
 - **Order of stylesheets matters.** They are linked in `index.html`; `base.css` comes first; `motion.css` and then `phone.css` come last.
-- **Phones get lighter effects** (`handheld` in `utils.js`, `css/phone.css`): scroll animations play once (`motion-phone.js`) instead of following the scroll (`motion.js`), the skill map rests until touched, and the grain and navbar frosting are off. A change to an animation usually needs making in both files.
+- **Phones get lighter effects** (`handheld` in `utils.js`, `css/phone.css`): the skill map rests until touched, and the grain and navbar frosting are off.
+- **Scroll animations** (`motion.js`) follow the scroll and finish as their piece comes fully into view. Inside an animated section use `overflow: clip`, not `hidden`, or the animation stops following the page.
 - **Adding a script:** import it from `main.js` (or another script) and add its `modulepreload` line in `index.html`. The check tells you if you forget.
 - **Adding a skill:** list it in `content.js`. It also needs a dot on the skill map in `js/cortex-data.js`, which is a snapshot from the previous site and no longer updates itself. Its group and level come from `content.js`.
 - **Project colours:** `colour` is the sleeve colour. Give a project with a dark sleeve an `accent` too, for the light colour behind its text.

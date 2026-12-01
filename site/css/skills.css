@@ -284,5 +284,5 @@
 }
 
 .tracklist {
-  overflow: hidden;
+  overflow: clip; /* not "hidden": the scroll animations inside have to follow the page */
 }

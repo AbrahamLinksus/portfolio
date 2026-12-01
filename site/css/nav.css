@@ -544,11 +544,6 @@ dialog.sitemenu[open] {
   border-radius: var(--r);
 }
 
-.flipper.fanning .release,
-.flipper.fanning .vinyl {
-  transition: none;
-}
-
 @media (max-width: 1000px) {
   #toggle {
     display: inline-flex;

@@ -2,8 +2,8 @@
 import { CONTENT } from "../content.js";
 import { calm, esc } from "./utils.js";
 
-// rolls the record in as the section scrolls into view, then plays the first section
-export let rollRecord;
+// plays the first section, once the record has rolled into view
+export let dropNeedle;
 
 (() => {
   const list = CONTENT.activities;
@@ -64,23 +64,13 @@ export let rollRecord;
     card.querySelectorAll(".thumbs button").forEach((b) => b.setAttribute("aria-pressed", b === picked));
   });
 
-  // before its first play the record can sit off to the left, rolling in with the scroll
-  let landed = calm;
-  function roll(p) {
-    const away = Math.min(0, p - 1);
-    [disc, label].forEach((el) => {
-      el.style.translate = away ? `${away * 110}vw 0` : "";
-      el.style.transform = away ? `rotate(${away * 360}deg)` : "";
-    });
-  }
-  rollRecord = (p) => {
-    if (landed) return;
-    roll(p);
-    if (p >= 1) goTo(0); // the needle drops and the first section plays
+  let landed = calm; // true once something has played; with reduced motion nothing starts by itself
+  dropNeedle = () => {
+    if (!landed) goTo(0);
   };
 
   function playing(i) {
-    if (!landed) { landed = true; roll(1); }
+    landed = true;
     section.classList.add("spun"); // reveals the details card
     if (i === current) return;
     current = i;

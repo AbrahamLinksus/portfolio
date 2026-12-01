@@ -31,7 +31,7 @@
   border-radius: 9%;
   cursor: pointer;
   transform-origin: 50% 0;
-  transform: translateY(calc(var(--d) * -25px * var(--fan, 1))) scale(calc(1 - var(--d) * .055 * var(--fan, 1))) rotate(calc(var(--loose, 0deg) * (1 - var(--fan, 1))));
+  transform: translateY(calc(var(--d) * -25px)) scale(calc(1 - var(--d) * .055));
   z-index: calc(20 - var(--d));
   transition: transform 0.79s var(--spring), opacity 0.53s;
   user-select: none;
@@ -80,8 +80,8 @@
 }
 
 .release.front .vinyl {
-  opacity: var(--slip, 1);
-  translate: calc(17% * var(--slip, 1)) 0;
+  opacity: 1;
+  translate: 17% 0;
 }
 
 /* follow the scroll exactly */
